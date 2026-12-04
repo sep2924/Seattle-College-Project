@@ -2656,6 +2656,23 @@
     window.scrollTo(0, 0);
     document.getElementById('landingPage').scrollTop = 0;
   }
+  // Signed-in users return to the app's Home feed. Guests return to the welcome screen.
+  function navigateHeaderHome(e) {
+    e.preventDefault();
+    if (Store.currentUser()) {
+      navTo('home');
+      return;
+    }
+    closeOverlays();
+    // Clear guest browsing state and the route hash so refreshing keeps the welcome screen.
+    try { sessionStorage.removeItem('scc_browsing'); } catch (err) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    showLanding();
+    document.getElementById('welcomeHomeLink').focus();
+  }
+  document.getElementById('appHomeLink').addEventListener('click', navigateHeaderHome);
+  document.getElementById('welcomeHomeLink').addEventListener('click', navigateHeaderHome);
+
   function hideLanding() {
     document.getElementById('landingPage').hidden = true;
     document.title = 'Seattle Central Community';
