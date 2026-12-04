@@ -54,6 +54,7 @@
     font-family:var(--font-display);
     font-weight:700; font-size:18px; letter-spacing:-0.02em;
   }
+  /* Keep the brand styling and add a pointer cursor and a visible keyboard focus outline. */
   .header-home{ color:inherit; text-decoration:none; cursor:pointer; }
   .header-home:focus-visible{ outline:2px solid currentColor; outline-offset:3px; }
   .brand .mark{

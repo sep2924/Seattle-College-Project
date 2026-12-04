@@ -19,6 +19,7 @@
 <div class="app" id="appRoot" hidden>
 
   <header class="topbar">
+    <!-- One link makes the tiger and name a single keyboard target. The link label names the destination. -->
     <a class="brand header-home" id="appHomeLink" href="#home" aria-label="Seattle Central home"><span class="mark" aria-hidden="true"><img src="icons/tiger.svg" alt=""></span>Seattle Central</a>
     <div class="topbar-icons">
       <button class="icon-btn" id="searchBtn" type="button" aria-label="Search">
@@ -108,6 +109,7 @@
 
 <div class="landing" id="landingPage" hidden>
   <header class="ld-nav">
+    <!-- Guests returning from the app can move keyboard focus to this welcome link. -->
     <a class="brand header-home" id="welcomeHomeLink" href="./" aria-label="Seattle Central Community home"><span class="mark" aria-hidden="true"><img src="icons/tiger.svg" alt=""></span><span class="ld-name">Seattle Central Community</span><span class="ld-name-s">Seattle Central</span></a>
     <div class="ld-nav-btns">
       <button class="ld-link" type="button" data-landing="login">Log in</button>

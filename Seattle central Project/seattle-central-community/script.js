@@ -2656,6 +2656,7 @@
     window.scrollTo(0, 0);
     document.getElementById('landingPage').scrollTop = 0;
   }
+  // Signed-in users return to the app's Home feed. Guests return to the welcome screen.
   function navigateHeaderHome(e) {
     e.preventDefault();
     if (Store.currentUser()) {
@@ -2663,6 +2664,7 @@
       return;
     }
     closeOverlays();
+    // Clear guest browsing state and the route hash so refreshing keeps the welcome screen.
     try { sessionStorage.removeItem('scc_browsing'); } catch (err) {}
     history.replaceState(null, '', location.pathname + location.search);
     showLanding();
