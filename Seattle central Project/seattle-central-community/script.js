@@ -2656,6 +2656,21 @@
     window.scrollTo(0, 0);
     document.getElementById('landingPage').scrollTop = 0;
   }
+  function navigateHeaderHome(e) {
+    e.preventDefault();
+    if (Store.currentUser()) {
+      navTo('home');
+      return;
+    }
+    closeOverlays();
+    try { sessionStorage.removeItem('scc_browsing'); } catch (err) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    showLanding();
+    document.getElementById('welcomeHomeLink').focus();
+  }
+  document.getElementById('appHomeLink').addEventListener('click', navigateHeaderHome);
+  document.getElementById('welcomeHomeLink').addEventListener('click', navigateHeaderHome);
+
   function hideLanding() {
     document.getElementById('landingPage').hidden = true;
     document.title = 'Seattle Central Community';
