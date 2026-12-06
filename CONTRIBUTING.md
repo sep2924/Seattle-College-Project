@@ -189,11 +189,32 @@ All website files are in **`Seattle central Project/seattle-central-community/`*
 |---|---|---|
 | `index.html` | The structure of every page | add a button, a box, or a new section |
 | `style.css` | How everything looks | change colors, fonts, spacing, sizes |
-| `script.js` | What happens when you click, and how pages are built | change behavior or the content of a page |
+| `js/app/*.js` | What happens when you click, and how pages are built (split by feature, see below) | change behavior or the content of a page |
 | `js/store.js` | Saving and loading data | ask Enoch first |
 | `js/config.js` | Site settings and the public database key | don't change it |
 | `sw.js` | Lets the site load offline | update it every time (see below) |
 | `supabase-*.sql` | Database changes | add a new file only if your task needs one |
+
+### The app script, by feature (`js/app/`)
+
+| File | What's in it |
+|---|---|
+| `core.js` | Settings (like `REVIEWS_LOCKED`), shared state, small helpers, post/story/review cards |
+| `home.js` | Home page, announcement, iPhone install banner, Tools, Class paths finder, Boards |
+| `coursework.js` | Course work plans and Transfer stories |
+| `classes.js` | Course names, class picker, professor search |
+| `class-page.js` | One class's page: before/after path, requirements, taken together |
+| `pages.js` | My Page, Timer and Schedule pages, page switching, notifications, search |
+| `post.js` | One post's page with comments and replies |
+| `modals.js` | Pop-ups for writing and editing posts, stories and reviews |
+| `timer.js` | Study timer |
+| `schedule.js` | Weekly class schedule and the add-class pop-up |
+| `auth.js` | Welcome page, sign up / log in, guest mode, onboarding, `boot()` |
+| `events-feed.js` | Clicks on the main area: likes, posts, review comments |
+| `events-forms.js` | Buttons in pop-ups and pages: saving posts, reports, My Page actions |
+| `start.js` | Starts the app. Always loaded last |
+
+These files **share one scope**: a function in `core.js` can be used in `home.js`, and so on. That's why the order of the `<script>` tags at the bottom of `index.html` matters: `core.js` first, `start.js` last. If you add a new file, add it to `index.html` (before `start.js`) **and** to the list in `sw.js`. Don't reuse a name that another file already uses (search the folder first).
 
 **Tips**
 - **Colors and fonts** are at the very top of `style.css`, in the `:root { ... }` block. Change one there and it changes across the whole site.
@@ -202,11 +223,11 @@ All website files are in **`Seattle central Project/seattle-central-community/`*
 - **No frameworks.** It's plain HTML, CSS, and JavaScript, so there's nothing to install or build.
 
 ### ⚠️ Always update `sw.js` before opening a Pull Request
-If you changed `index.html`, `style.css`, `script.js`, or `js/store.js`, open `sw.js` and find this line near the top:
+If you changed `index.html`, `style.css`, any file in `js/app/`, or `js/store.js`, open `sw.js` and find this line near the top:
 ```js
-const CACHE_NAME = 'scc-shell-v15';
+const CACHE_NAME = 'scc-shell-v18';
 ```
-Add **1** to the number (`v15` → `v16`). Without this, people's phones might keep showing the old version.
+Add **1** to the number (`v18` → `v19`). Without this, people's phones might keep showing the old version.
 
 ---
 
