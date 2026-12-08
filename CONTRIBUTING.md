@@ -76,11 +76,13 @@ Nothing appears after you press Enter. That's normal, and it means it worked.
 3. Click **Go Live** in the bottom-right corner of VS Code.
 4. Your browser opens the site, at an address like `http://127.0.0.1:5500`.
 
-✅ **Check:** you see a **yellow note at the top**: *"Demo mode on your computer: fake data, nothing reaches the real site."*
+✅ **Check:** you see a **yellow note at the top**: *"Demo mode: your changes are saved only in this browser."*
 
 > **What is demo mode?** On your computer, the site uses **fake practice data** that lives only in your browser.
 > Sign up with any made-up email, post, like, and delete as much as you want. **Nothing reaches the real website.**
-> If you don't see the yellow note, stop and message Enoch before doing anything else.
+> Local addresses default to demo mode, including `localhost`, `127.0.0.1`, `0.0.0.0`,
+> IPv6 loopback (`[::1]`), IPv6 wildcard (`[::]`), `.local` hosts, and opened `file:` pages.
+> Add `?live=0` to force demo mode on these addresses. If the note still does not appear, ask Enoch.
 
 *(Don't want VS Code's Live Server? In Terminal, go into the `seattle-central-community` folder and run
 `python3 -m http.server 8000` (Mac) or `py -m http.server 8000` (Windows), then open http://localhost:8000.)*
@@ -250,14 +252,16 @@ This site promises students they're **anonymous**. So:
 1. **Never** try to find out, show, or save who wrote a post or comment.
 2. **Never** put real student posts in screenshots, issues, or Pull Requests. Use demo data.
 3. **Never** add a Supabase **secret** or **service_role** key to the code. (The key already in `js/config.js` is the public one, and that's fine.)
-4. **Never** use `?live=1` in the address. It switches your computer to the **real** database. Only Enoch uses it.
+4. Only Enoch uses `?live=1` on local addresses. It selects the **real** database when the
+   client is available. The opt-in applies to that page load and is never remembered on loads
+   without the parameter. It does not grant permissions.
 
 ---
 
 ## Something went wrong? (common problems)
 
 **"I don't see the yellow Demo mode note."**
-Make sure the address starts with `http://localhost` or `http://127.0.0.1`. If it does and there's still no note, add `?live=0` to the end of the address and press Enter. Still nothing? Message Enoch.
+Check that you are using a supported local address. Open it with `?live=0` and look for the yellow note. If it still does not appear, message Enoch.
 
 **"Go Live doesn't appear in VS Code."**
 Check Live Server is installed (Part 1, Step 2c), then make sure you opened the **`seattle-central-community`** folder, not the outer one.
