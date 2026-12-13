@@ -22,7 +22,11 @@ const CLASS_PATHS_LOCKED = false;
 const REVIEWS_SOON_MSG = 'New reviews, comments and class requirements are paused while we improve professor reviews. You can still read everything here.';
 if (REVIEWS_LOCKED) {
   document.querySelectorAll('.dn-item[data-page="professors"], .navbtn[data-page="professors"]').forEach(function (btn) {
-    const t = document.createElement('span'); t.className = 'soon-tag'; t.textContent = 'Soon'; btn.appendChild(t);
+    const t = 
+    document.createElement('span'); 
+    t.className = 'soon-tag'; 
+    t.textContent = 'Soon'; 
+    btn.appendChild(t);
   });
 }
 function reviewsSoonHTML() {
@@ -43,10 +47,26 @@ let prevVisit = 0;
 try {
   const sv = sessionStorage.getItem('scc-prev-visit');
   if (sv !== null) prevVisit = Number(sv) || 0;
-  else { prevVisit = Number(localStorage.getItem('scc-last-visit')) || 0; sessionStorage.setItem('scc-prev-visit', String(prevVisit)); }
-  localStorage.setItem('scc-last-visit', String(Date.now()));
+  else { 
+    prevVisit = Number(localStorage.getItem('scc-last-visit')) || 0; 
+    sessionStorage.setItem('scc-prev-visit', 
+      String(prevVisit)); 
+    }
+  localStorage.setItem(
+    'scc-last-visit', 
+    String(Date.now())
+  );
 } catch (e) {}
-window.addEventListener('pagehide', function () { try { localStorage.setItem('scc-last-visit', String(Date.now())); } catch (e) {} });
+
+window.addEventListener('pagehide', function () { 
+  try { 
+    localStorage.setItem(
+      'scc-last-visit', 
+      String(Date.now())
+    ); 
+  } catch (e) {} 
+}
+);
 let editingPostId = null;
 let reportTarget = null;
 let tSession = 0;
@@ -68,37 +88,55 @@ const pulseFeed = [
   'Sample cards are labeled until classmates start posting'
 ];
 
-function account() { return Store.getPrivate(); }
+function account() { 
+  return Store.getPrivate(); 
+}
 
 // Close every open popup (used when the page changes or Escape is pressed).
 function closeOverlays() {
   document.querySelectorAll('.modal-overlay.show').forEach(function (o) {
-    if (o.classList.contains('cw-overlay')) o.remove(); else o.classList.remove('show');
+    if (o.classList.contains('cw-overlay')) o.remove(); 
+    else o.classList.remove('show');
   });
   editingPostId = null;
 }
 // Stop double taps from sending the same thing twice.
 async function busy(btn, fn) {
-  if (!btn || btn.dataset.busy === '1') return;
-  btn.dataset.busy = '1'; btn.disabled = true;
-  try { await fn(); } finally { btn.dataset.busy = ''; btn.disabled = false; }
+  if (!btn || btn.dataset.busy === '1') 
+    return;
+  btn.dataset.busy = '1'; 
+  btn.disabled = true;
+  try { 
+    await fn(); 
+  } finally { 
+    btn.dataset.busy = ''; 
+    btn.disabled = false; 
+  }
 }
 document.addEventListener('keydown', function (e) {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape') 
+    return;
   const open = document.querySelectorAll('.modal-overlay.show');
-  if (!open.length) return;
+  if (!open.length) 
+    return;
   const top = open[open.length - 1];
-  if (top.classList.contains('cw-overlay')) top.remove(); else top.classList.remove('show');
+  if (top.classList.contains('cw-overlay')) top.remove(); 
+  else top.classList.remove('show');
 });
 function saveAccount() { Store.savePrivate(); }
 // Drop empty lines at the start and end, but keep the first line's indent.
-function keepIndent(v) { return String(v || '').replace(/^(\s*\n)+/, '').replace(/\s+$/, ''); }
+function keepIndent(v) { 
+  return String(v || '').replace(/^(\s*\n)+/, '').replace(/\s+$/, ''); 
+}
 
 function timeAgo(ts) {
   const s = Math.floor((Date.now() - ts) / 1000);
-  if (s < 60) return 'now';
-  if (s < 3600) return Math.floor(s / 60) + 'm';
-  if (s < 86400) return Math.floor(s / 3600) + 'h';
+  if (s < 60) 
+    return 'now';
+  if (s < 3600) 
+    return Math.floor(s / 60) + 'm';
+  if (s < 86400) 
+    return Math.floor(s / 3600) + 'h';
   return Math.floor(s / 86400) + 'd';
 }
 
@@ -111,34 +149,48 @@ function likeBtnHTML(p) {
 }
 function setLikeUI(id, liked, n) {
   document.querySelectorAll('[data-like]').forEach(function (b) {
-    if (String(b.dataset.like) !== String(id)) return;
+    if (String(b.dataset.like) !== String(id)) 
+      return;
     b.classList.toggle('on', liked);
     b.setAttribute('aria-pressed', liked ? 'true' : 'false');
     b.textContent = (liked ? '♥ ' : '♡ ') + n;
   });
 }
 async function toggleLike(id) {
-  if (Store.guest) { showGuestPrompt(); return; }
-  const p = posts.find(function (x) { return String(x.id) === String(id); });
-  if (!p) return;
+  if (Store.guest) { showGuestPrompt(); 
+    return; 
+  }
+  const p = posts.find(function (x) { 
+    return String(x.id) === String(id); 
+  });
+  if (!p) 
+    return;
   const was = !!p.liked, before = p.likes || 0;
-  p.liked = !was; p.likes = Math.max(0, before + (was ? -1 : 1));
+  p.liked = !was; 
+  p.likes = Math.max(0, before + (was ? -1 : 1));
   setLikeUI(id, p.liked, p.likes);
   const r = await Store.toggleLike(id, was);
   if (r && r.ok === false) {
-    p.liked = was; p.likes = before; setLikeUI(id, was, before);
+    p.liked = was; 
+    p.likes = before; 
+    setLikeUI(id, was, before);
     alert('Could not save your like: ' + r.error);
   }
 }
 // Hot posts: most likes in the last 7 days (at least 1 like).
 function hotPosts() {
   const since = Date.now() - 7 * 86400000;
-  return posts.filter(function (p) { return p.ts >= since && (p.likes || 0) >= 1; })
-    .sort(function (a, b) { return (b.likes - a.likes) || (b.ts - a.ts); }).slice(0, 3);
+  return posts.filter(function (p) { 
+    return p.ts >= since && (p.likes || 0) >= 1; 
+  })
+    .sort(function (a, b) { 
+      return (b.likes - a.likes) || (b.ts - a.ts); 
+    }).slice(0, 3);
 }
 function hotHTML() {
   const list = hotPosts();
-  if (!list.length) return '';
+  if (!list.length) 
+    return '';
   const top = list[0];
   return '<div class="hot-wrap"><div class="hot-head"><h2>Hot posts</h2><span class="hot-flame">THIS WEEK</span></div>' +
     '<div class="hot-main hot-item" data-post-id="' + escapeHtml(top.id) + '" role="button" tabindex="0"><div class="tag">' + escapeHtml(boardNames[top.board] || top.board) + '</div>' +
@@ -194,51 +246,93 @@ function starString(rating) {
 }
 
 // ================= Review tags + comments on reviews =================
-const REVIEW_TAGS = ['Would take again', 'Wouldn’t take again', 'Easy grader', 'Tough grader', 'Textbook needed',
-  'Heavy workload', 'Light workload', 'Online-friendly', 'Attendance matters'];
+const REVIEW_TAGS = [
+  'Would take again', 
+  'Wouldn’t take again', 
+  'Easy grader',
+   'Tough grader', 
+   'Textbook needed',
+  'Heavy workload', 
+  'Light workload', 
+  'Online-friendly', 
+  'Attendance matters'];
 const TAG_OPPOSITE = {
-  'Would take again': 'Wouldn’t take again', 'Wouldn’t take again': 'Would take again',
-  'Easy grader': 'Tough grader', 'Tough grader': 'Easy grader',
-  'Heavy workload': 'Light workload', 'Light workload': 'Heavy workload'
+  'Would take again': 'Wouldn’t take again', 
+  'Wouldn’t take again': 'Would take again',
+  'Easy grader': 'Tough grader', 
+  'Tough grader': 'Easy grader',
+  'Heavy workload': 'Light workload', 
+  'Light workload': 'Heavy workload'
 };
 const MAX_TAGS = 5;
 function tagsHTML(r) {
-  const tags = (r.tags || []).filter(function (t) { return REVIEW_TAGS.indexOf(t) >= 0; });
+  const tags = (r.tags || []).filter(function (t) { 
+    return REVIEW_TAGS.indexOf(t) >= 0; 
+  });
   if (!tags.length) return '';
   return '<div class="rv-tags">' + tags.map(function (t) {
     const neg = t === 'Wouldn’t take again' || t === 'Tough grader' || t === 'Heavy workload';
     return '<span class="rv-tag' + (neg ? ' warn' : '') + '">' + escapeHtml(t) + '</span>';
   }).join('') + '</div>';
 }
-function myId() { const u = Store.currentUser(); return u && !Store.guest ? u.userId : null; }
-function isMineReview(r) { return !!(myId() && r && r.authorId === myId()); }
-function reviewKey(r) { return codeKey(parseCourse(r.course).code); }
+function myId() { const u = Store.currentUser(); 
+  return u && !Store.guest ? u.userId : null; 
+}
+function isMineReview(r) { 
+  return !!(myId() && r && r.authorId === myId()); 
+}
+function reviewKey(r) { 
+  return codeKey(parseCourse(r.course).code); 
+}
 function courseOpenAttr(r) {
   const k = reviewKey(r);
   return k && k !== 'COURSE' && /\d/.test(k) ? k : '';
 }
 function attachComments() {
   const by = {};
-  reviewComments.forEach(function (c) { (by[c.reviewId] = by[c.reviewId] || []).push(c); });
+  reviewComments.forEach(function (c) { 
+    (by[c.reviewId] = by[c.reviewId] || []).push(c); 
+  });
   // Copies, so comments never get saved inside the review itself.
-  cache.reviews = profReviews = profReviews.map(function (r) { return Object.assign({}, r, { comments: by[r.id] || [] }); });
+  cache.reviews = profReviews = profReviews.map(function (r) { 
+    return Object.assign({}, r, { 
+      comments: by[r.id] || [] 
+    }); 
+  });
 }
 async function loadReviewComments() {
-  try { reviewComments = await Store.listReviewComments(); } catch (e) { reviewComments = []; }
+  try { 
+    reviewComments = await Store.listReviewComments(); 
+  } catch (e) { 
+    reviewComments = []; 
+  }
   attachComments();
 }
-function seenMap() { const a = account(); a.seenRc = a.seenRc || {}; return a.seenRc; }
-function newCount(r) { return Math.max(0, (r.comments || []).length - (seenMap()[r.id] || 0)); }
+function seenMap() { 
+  const a = account();
+  a.seenRc = a.seenRc || {}; 
+  return a.seenRc; 
+}
+function newCount(r) { 
+  return Math.max(0, (r.comments || []).length - (seenMap()[r.id] || 0)); 
+}
 function markSeen(r) {
-  if (!isMineReview(r)) return;
+  if (!isMineReview(r)) 
+    return;
   const n = (r.comments || []).length;
-  if (seenMap()[r.id] !== n) { seenMap()[r.id] = n; saveAccount(); }
+  if (seenMap()[r.id] !== n) { 
+    seenMap()[r.id] = n; 
+    saveAccount(); 
+  }
 }
 function rcLabeler(r) {
-  const map = {}; let n = 0;
+  const map = {}; 
+  let n = 0;
   return function (c) {
-    if (c.who) return c.who;
-    if (c.authorId && c.authorId === r.authorId) return 'Author';
+    if (c.who) 
+      return c.who;
+    if (c.authorId && c.authorId === r.authorId) 
+      return 'Author';
     if (!map[c.authorId]) map[c.authorId] = ++n;
     return 'Anonymous ' + map[c.authorId];
   };
@@ -297,7 +391,9 @@ function refreshThread(reviewId) {
   const r = profReviews.find(function (x) { return String(x.id) === String(reviewId); });
   if (!r) return;
   const sel = '[data-rv="' + (window.CSS && CSS.escape ? CSS.escape(String(reviewId)) : String(reviewId)) + '"]';
-  document.querySelectorAll(sel).forEach(function (el) { el.innerHTML = rvInnerHTML(r); });
+  document.querySelectorAll(sel).forEach(function (el) { 
+    el.innerHTML = rvInnerHTML(r); 
+  });
 }
 function reviewActionsHTML(r) {
   if (Store.guest) return '';
@@ -363,17 +459,49 @@ async function refreshCache() {
   cache.posts = posts = await Store.listPosts();
   cache.stories = stories = await Store.listStories();
   cache.reviews = profReviews = await Store.listReviews();
-  try { plans = await Store.listPlans(); } catch (e) { plans = []; }
+  try { 
+    plans = await Store.listPlans(); 
+  } catch (e) {
+    plans = []; 
+  }
   await loadReviewComments();
-  try { courseLinks = await Store.listCourseLinks(); } catch (e) { courseLinks = []; }
-  try { announcement = await Store.latestAnnouncement(); } catch (e) { announcement = null; }
+  try { 
+    courseLinks = await Store.listCourseLinks(); 
+  } catch (e) { 
+    courseLinks = []; 
+  }
+  try { 
+    announcement = await Store.latestAnnouncement(); 
+  } catch (e) { 
+    announcement = null; 
+  }
 }
 
 function mixedFeed() {
   const items = [];
-  posts.forEach(function (p) { items.push({ kind: 'post', ts: p.ts, data: p }); });
-  stories.forEach(function (s) { items.push({ kind: 'story', ts: s.ts, data: s }); });
-  profReviews.forEach(function (r) { items.push({ kind: 'review', ts: r.ts, data: r }); });
-  items.sort(function (a, b) { return b.ts - a.ts; });
+  posts.forEach(function (p) { 
+    items.push({ 
+      kind: 'post', ts: 
+      p.ts, 
+      data: p }); 
+  }
+);
+  stories.forEach(function (s) { 
+    items.push({ 
+      kind: 'story', 
+      ts: s.ts, 
+      data: s }); 
+  }
+);
+  profReviews.forEach(function (r) { 
+    items.push({ 
+      kind: 'review', 
+      ts: r.ts, 
+      data: r }); 
+  }
+);
+  items.sort(function (a, b) { 
+    return b.ts - a.ts; 
+  });
   return items;
 }

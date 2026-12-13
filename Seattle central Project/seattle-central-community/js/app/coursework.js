@@ -20,17 +20,22 @@ function termKey(t) {
   return (parseInt(m[1], 10) || 0) * 4 + (qi < 0 ? 0 : qi);
 }
 function sortedQuarters(plan) {
-  return (plan.quarters || []).slice().sort(function (a, b) { return termKey(a.term) - termKey(b.term); });
+  return (plan.quarters || []).slice().sort(function (a, b) { 
+    return termKey(a.term) - termKey(b.term); 
+  });
 }
 function gradePoints(g) {
   g = String(g == null ? '' : g).trim().toUpperCase();
   if (!g) return null;
-  if (GRADE_MAP.hasOwnProperty(g)) return GRADE_MAP[g];
+  if (GRADE_MAP.hasOwnProperty(g)) 
+    return GRADE_MAP[g];
   const n = parseFloat(g);
   return (isFinite(n) && n >= 0 && n <= 4) ? n : null;
 }
 function quarterCredits(q) {
-  return (q.classes || []).reduce(function (s, c) { return s + (parseFloat(c.credits) || 0); }, 0);
+  return (q.classes || []).reduce(function (s, c) { 
+    return s + (parseFloat(c.credits) || 0); 
+  }, 0);
 }
 function planStats(plan) {
   let credits = 0, pts = 0, w = 0, now = 0, planned = 0;
@@ -40,12 +45,22 @@ function planStats(plan) {
     else planned += quarterCredits(q);
     (q.classes || []).forEach(function (c) {
       const g = gradePoints(c.grade), cr = parseFloat(c.credits) || 0;
-      if (g !== null && cr > 0) { pts += g * cr; w += cr; }
+      if (g !== null && cr > 0) { 
+        pts += g * cr; w += cr; 
+      }
     });
   });
-  return { credits: credits, now: now, planned: planned, total: credits + now + planned, gpa: w ? (pts / w).toFixed(2) : '--' };
+  return { 
+    credits: credits, 
+    now: now, 
+    planned: planned, 
+    total: credits + now + planned, 
+    gpa: w ? (pts / w).toFixed(2) : '--' 
+  };
 }
-function num(n) { return String(Math.round(n * 10) / 10); }
+function num(n) { 
+  return String(Math.round(n * 10) / 10); 
+}
 function chipsHTML(list, cls) {
   return '<div class="cw-chips">' + list.map(function (x) {
     return '<span class="cw-c ' + (cls || '') + '">' + escapeHtml(x) + '</span>';
@@ -57,7 +72,9 @@ function goalsHTML(p) {
 }
 function statsHTML(p) {
   const st = planStats(p);
-  const pct = function (n) { return st.total ? Math.round(n / st.total * 1000) / 10 : 0; };
+  const pct = function (n) { 
+    return st.total ? Math.round(n / st.total * 1000) / 10 : 0; 
+  };
   const left = st.now + st.planned;
   return '<div class="cw-prog">' +
     '<div class="cw-prog-h"><b>' + num(st.credits) + '</b><span>of ' + num(st.total) + ' credits on ' + (p.id === myPlanId() ? 'your' : 'this') + ' plan</span></div>' +
@@ -75,10 +92,17 @@ function planSpan(p) {
   if (!qs.length) return 'No quarters yet';
   return (qs.length === 1 ? qs[0].term : qs[0].term + ' to ' + qs[qs.length - 1].term) + ' · ' + qs.length + (qs.length === 1 ? ' quarter' : ' quarters');
 }
-function myPlanId() { const u = Store.currentUser(); return u && !Store.guest ? u.userId : null; }
+function myPlanId() { 
+  const u = Store.currentUser(); 
+  return u && !Store.guest ? u.userId : null; 
+}
+
 
 function planCardHTML(p) {
-  const now = sortedQuarters(p).filter(function (q) { return q.status === 'now'; })[0];
+  const now = sortedQuarters(p).filter(function (q) { 
+    return q.status === 'now'; 
+  })
+  [0];
   return '<div class="cw-card" data-cw="open" data-id="' + escapeHtml(p.id) + '" role="button" tabindex="0">' +
     '<div class="cw-top"><div><p class="cw-title">' + escapeHtml(p.major || 'Untitled plan') + '</p><div class="cw-sub">' + escapeHtml(planSpan(p)) + '</div></div>' +
     (p.id === myPlanId() ? '<span class="cw-mine">Your plan</span>' : '') + '</div>' +
@@ -127,7 +151,10 @@ async function loadPlanComments(planId) {
   box.innerHTML = list.length ? list.map(function (c) {
     let label;
     if (c.authorId === planId) label = 'Owner';
-    else { if (!order[c.authorId]) order[c.authorId] = ++n; label = 'Anonymous ' + order[c.authorId]; }
+    else { if 
+      (!order[c.authorId]) order[c.authorId] = ++n; 
+      label = 'Anonymous ' + order[c.authorId]; 
+    }
     const own = me && c.authorId === me;
     return '<div class="cw-cm"><div class="cw-cm-h"><b>' + escapeHtml(label) + (own ? ' (you)' : '') + '</b><span>' + escapeHtml(timeAgo(c.ts)) + '</span>' +
       (own ? '<button type="button" class="cw-edit-q" data-cw="cm-del" data-id="' + escapeHtml(c.id) + '">Delete</button>' : '') + '</div>' +
@@ -136,8 +163,12 @@ async function loadPlanComments(planId) {
 }
 
 function renderPlans(el) {
-  const mine = plans.find(function (p) { return p.id === myPlanId(); });
-  const open = openPlanId && plans.find(function (p) { return p.id === openPlanId; });
+  const mine = plans.find(function (p) { 
+    return p.id === myPlanId(); 
+  });
+  const open = openPlanId && plans.find(function (p) { 
+    return p.id === openPlanId; 
+  });
   if (open) {
     el.innerHTML = '<div id="cwWrap">' + planDetailHTML(open) + '</div>';
     loadPlanComments(open.id);
@@ -156,12 +187,16 @@ function cwModal(html) {
   o.className = 'modal-overlay show cw-overlay';
   o.innerHTML = '<div class="modal" role="dialog" aria-modal="true" style="max-height:92vh;overflow:auto">' + html + '</div>';
   document.body.appendChild(o);
-  o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
+  o.addEventListener('click', function (e) { 
+    if (e.target === o) o.remove(); 
+  });
   return o;
 }
 
 function openGoalsModal() {
-  const existing = plans.find(function (p) { return p.id === myPlanId(); });
+  const existing = plans.find(function (p) { 
+    return p.id === myPlanId(); 
+  });
   const other = existing ? existing.otherMajors.slice() : [];
   const dream = existing ? existing.dreamSchools.slice() : [];
   const o = cwModal(
@@ -179,61 +214,124 @@ function openGoalsModal() {
       return '<span class="cw-c ' + (arr === dream ? 's' : '') + '">' + escapeHtml(x) + ' <button type="button" class="cw-cx" data-i="' + i + '" aria-label="Remove">×</button></span>';
     }).join('') + '</div>' : '';
   }
-  function paint() { chips('#cwOtherChips', other); chips('#cwDreamChips', dream); }
+  function paint() { 
+    chips('#cwOtherChips', other); 
+    chips('#cwDreamChips', dream); 
+  }
   function addTo(arr, inputId) {
-    const inp = o.querySelector(inputId); const v = inp.value.trim();
-    if (v && arr.length < 12 && !arr.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) arr.push(v);
-    inp.value = ''; paint();
+    const inp = o.querySelector(inputId); 
+    const v = inp.value.trim();
+    if (v && arr.length < 12 && !arr.some(function (x) { 
+      return x.toLowerCase() === v.toLowerCase();
+    })) arr.push(v);
+    inp.value = ''; 
+    paint();
   }
   paint();
-  o.querySelector('#cwOtherAdd').onclick = function () { addTo(other, '#cwOtherIn'); };
-  o.querySelector('#cwDreamAdd').onclick = function () { addTo(dream, '#cwDreamIn'); };
-  o.querySelector('#cwOtherIn').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); addTo(other, '#cwOtherIn'); } };
-  o.querySelector('#cwDreamIn').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); addTo(dream, '#cwDreamIn'); } };
+  o.querySelector('#cwOtherAdd').onclick = function () { 
+    addTo(other, '#cwOtherIn'); 
+  };
+  o.querySelector('#cwDreamAdd').onclick = function () {
+    addTo(dream, '#cwDreamIn'); 
+  };
+  o.querySelector('#cwOtherIn').onkeydown = function (e) { 
+    if (e.key === 'Enter') { 
+      e.preventDefault(); 
+      addTo(other, '#cwOtherIn'); 
+    } 
+  };
+  o.querySelector('#cwDreamIn').onkeydown = function (e) { 
+    if (e.key === 'Enter') { 
+      e.preventDefault(); 
+      addTo(dream, '#cwDreamIn'); 
+    } 
+  };
   o.addEventListener('click', function (e) {
     const x = e.target.closest('.cw-cx');
     if (!x) return;
     const arr = x.closest('#cwDreamChips') ? dream : other;
-    arr.splice(parseInt(x.dataset.i, 10), 1); paint();
+    arr.splice(parseInt(x.dataset.i, 10), 1); 
+    paint();
   });
-  o.querySelector('#cwCancel').onclick = function () { o.remove(); };
-  o.querySelector('#cwSave').onclick = function () { busy(this, saveGoals); };
+  o.querySelector('#cwCancel').onclick = function () { 
+    o.remove(); 
+  };
+  o.querySelector('#cwSave').onclick = function () { 
+    busy(this, saveGoals); 
+  };
   async function saveGoals() {
-    addTo(other, '#cwOtherIn'); addTo(dream, '#cwDreamIn');
+    addTo(other, '#cwOtherIn'); 
+    addTo(dream, '#cwDreamIn');
     const major = o.querySelector('#cwMajor').value.trim();
-    if (!major) { alert('Please write your main major.'); return; }
-    const r = await Store.savePlan({ major: major, otherMajors: other, dreamSchools: dream, quarters: existing ? existing.quarters : [] });
-    if (r && r.ok === false) { alert('Could not save: ' + r.error); return; }
-    o.remove(); openPlanId = myPlanId(); await refreshCache(); renderBoard();
+    if (!major) { 
+      alert('Please write your main major.'); 
+      return; 
+    }
+    const r = await Store.savePlan({ 
+      major: major, 
+      otherMajors: other, 
+      dreamSchools: dream, 
+      quarters: existing ? existing.quarters : [] 
+    });
+    if (r && r.ok === false) { 
+      alert('Could not save: ' + r.error); 
+      return;
+    }
+    o.remove(); 
+    openPlanId = myPlanId(); 
+    await refreshCache(); 
+    renderBoard();
   }
   const del = o.querySelector('#cwDelPlan');
   if (del) del.onclick = async function () {
-    if (!window.confirm('Delete your whole plan? This cannot be undone.')) return;
+    if (!window.confirm('Delete your whole plan? This cannot be undone.')) 
+      return;
     const r = await Store.deletePlan();
-    if (r && r.ok === false) { alert('Could not delete: ' + r.error); return; }
-    o.remove(); openPlanId = null; await refreshCache(); renderBoard();
+    if (r && r.ok === false) { 
+      alert('Could not delete: ' + r.error); 
+      return; }
+    o.remove(); 
+    openPlanId = null; 
+    await refreshCache(); 
+    renderBoard();
   };
 }
 
 function openQuarterModal(qid) {
-  const plan = plans.find(function (p) { return p.id === myPlanId(); });
-  if (!plan) return;
-  const existing = qid ? plan.quarters.find(function (q) { return q.id === qid; }) : null;
+  const plan = plans.find(function (p) { 
+    return p.id === myPlanId(); 
+  });
+  if (!plan) 
+    return;
+  const existing = qid ? plan.quarters.find(function (q) { 
+    return q.id === qid; 
+  }) : null;
   const yearNow = new Date().getFullYear();
   let qName, year, status = existing ? existing.status : 'planned';
-  if (existing) { const m = existing.term.split(' '); qName = m[0]; year = parseInt(m[1], 10); }
+  if (existing) { 
+    const m = existing.term.split(' '); 
+    qName = m[0]; 
+    year = parseInt(m[1], 10); 
+  }
   else {
     const last = sortedQuarters(plan).pop();
     if (last) {
-      const m = last.term.split(' '); let i = CW_QUARTERS.indexOf(m[0]) + 1; year = parseInt(m[1], 10);
-      if (i > 3) { i = 0; year += 1; } qName = CW_QUARTERS[i];
+      const m = last.term.split(' '); 
+      let i = CW_QUARTERS.indexOf(m[0]) + 1; 
+      year = parseInt(m[1], 10);
+      if (i > 3) { 
+        i = 0; year += 1; 
+      } qName = CW_QUARTERS[i];
     } else {
       const mo = new Date().getMonth();
-      qName = mo <= 2 ? 'Winter' : mo <= 5 ? 'Spring' : mo <= 7 ? 'Summer' : 'Fall'; year = yearNow; status = 'now';
+      qName = mo <= 2 ? 'Winter' : mo <= 5 ? 'Spring' : mo <= 7 ? 'Summer' : 'Fall'; 
+      year = yearNow; status = 'now';
     }
   }
   let yOpts = '';
-  for (let y = 2020; y <= Math.max(yearNow + 4, year); y++) yOpts += '<option value="' + y + '"' + (y === year ? ' selected' : '') + '>' + y + '</option>';
+  for (
+    let y = 2020; 
+    y <= Math.max(yearNow + 4, year); y++) yOpts += '<option value="' + y + '"' + (y === year ? ' selected' : '') + '>' + y + '</option>';
   fillProfNameList();
   const o = cwModal(
     '<h3>' + (existing ? 'Edit quarter' : 'Add quarter') + '</h3>' +
@@ -246,13 +344,24 @@ function openQuarterModal(qid) {
     '<button type="button" class="btn btn-ghost" id="cwAddRow" style="width:100%;margin-top:8px">+ Add class</button>' +
     '<div class="modal-actions" style="margin-top:14px"><button class="btn btn-ghost" type="button" id="cwCancel">Cancel</button><button class="btn btn-primary" type="button" id="cwSaveQ">Save quarter</button></div>' +
     (existing ? '<button type="button" class="cw-danger" id="cwDelQ">Delete this quarter</button>' : ''));
-  o.querySelector('#cwQPills').onclick = function (e) {
-    const b = e.target.closest('.q-pill'); if (!b) return; qName = b.dataset.q;
-    o.querySelectorAll('#cwQPills .q-pill').forEach(function (x) { x.classList.toggle('on', x === b); });
+  
+    o.querySelector('#cwQPills').onclick = function (e) {
+    const b = e.target.closest('.q-pill'); 
+    if (!b) return; 
+    qName = b.dataset.q;
+    o.querySelectorAll('#cwQPills .q-pill').forEach(function (x) { 
+      x.classList.toggle('on', x === b); 
+    });
   };
   o.querySelector('#cwSPills').onclick = function (e) {
-    const b = e.target.closest('.q-pill'); if (!b) return; status = b.dataset.s;
-    o.querySelectorAll('#cwSPills .q-pill').forEach(function (x) { x.classList.toggle('on', x === b); });
+    const b = e.target.closest('.q-pill'); 
+    if (!b) 
+      return; 
+    status = b.dataset.s;
+    o.querySelectorAll('#cwSPills .q-pill').forEach(function (x) { 
+      x.classList.toggle('on', x === b); 
+    }
+  );
   };
   o.querySelector('#cwAddRow').onclick = function () {
     o.querySelector('#cwRows').insertAdjacentHTML('beforeend', classRowHTML());
@@ -262,13 +371,20 @@ function openQuarterModal(qid) {
     const x = e.target.closest('[data-cwm="rmrow"]');
     if (x) x.closest('.cw-row').remove();
   });
-  o.querySelector('#cwCancel').onclick = function () { o.remove(); };
-  o.querySelector('#cwSaveQ').onclick = function () { busy(this, saveQuarter); };
+  o.querySelector('#cwCancel').onclick = function () { 
+    o.remove(); 
+  };
+  o.querySelector('#cwSaveQ').onclick = function () { 
+    busy(this, saveQuarter); 
+  };
   async function saveQuarter() {
     const y = o.querySelector('#cwYear').value;
     const term = qName + ' ' + y;
-    if (plan.quarters.some(function (q) { return q.term === term && (!existing || q.id !== existing.id); })) {
-      alert('You already have ' + term + '. Please edit that quarter instead.'); return;
+    if (plan.quarters.some(function (q) { 
+      return q.term === term && (!existing || q.id !== existing.id); 
+    })) {
+      alert('You already have ' + term + '. Please edit that quarter instead.'); 
+      return;
     }
     const classes = [];
     let bad = '';
@@ -278,26 +394,68 @@ function openQuarterModal(qid) {
       const prof = r.querySelector('.f-prof').value.trim();
       const crRaw = r.querySelector('.f-cr').value.trim();
       const grade = r.querySelector('.f-gr').value.trim();
-      if (!code && !name && !prof && !crRaw && !grade) return;
-      if (!code) { bad = 'Each class needs a course code.'; return; }
-      if (grade && gradePoints(grade) === null) { bad = 'Grade for ' + code + ': use a number from 0 to 4 (like 3.6) or a letter (like A-).'; return; }
+      if (!code && !name && !prof && !crRaw && !grade) 
+        return;
+      if (!code) { bad = 'Each class needs a course code.'; 
+        return; }
+      if (grade && gradePoints(grade) === null) { 
+        bad = 'Grade for ' + code + ': use a number from 0 to 4 (like 3.6) or a letter (like A-).'; 
+        return; 
+      }
       const cr = parseFloat(crRaw);
-      classes.push({ code: code, name: name, prof: canonicalProfName(prof), credits: isFinite(cr) ? Math.min(30, Math.max(0, cr)) : 0, grade: grade });
+      classes.push({ 
+        code: code, 
+        name: name, 
+        prof: canonicalProfName(prof), 
+        credits: isFinite(cr) ? Math.min(30, Math.max(0, cr)) : 0, 
+        grade: grade 
+      }
+    );
     });
-    if (bad) { alert(bad); return; }
-    const q = { id: existing ? existing.id : 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), term: term, status: status, classes: classes };
-    const quarters = plan.quarters.filter(function (x) { return !existing || x.id !== existing.id; }).concat([q]);
-    const r = await Store.savePlan({ major: plan.major, otherMajors: plan.otherMajors, dreamSchools: plan.dreamSchools, quarters: quarters });
-    if (r && r.ok === false) { alert('Could not save: ' + r.error); return; }
-    o.remove(); await refreshCache(); renderBoard();
+    if (bad) { 
+      alert(bad); 
+      return; }
+    const q = { 
+      id: existing ? existing.id : 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), 
+      term: term, 
+      status: status, 
+      classes: classes 
+    };
+    const quarters = plan.quarters.filter(function (x) { 
+      return !existing || x.id !== existing.id; }).concat([q]);
+    const r = await Store.savePlan({ 
+      major: plan.major, 
+      otherMajors: plan.otherMajors, 
+      dreamSchools: plan.dreamSchools, 
+      quarters: quarters 
+    });
+    if (r && r.ok === false) { 
+      alert('Could not save: ' + r.error); 
+      return; }
+    o.remove(); 
+    await refreshCache(); 
+    renderBoard();
   }
   const dq = o.querySelector('#cwDelQ');
   if (dq) dq.onclick = async function () {
-    if (!window.confirm('Delete ' + existing.term + '?')) return;
-    const quarters = plan.quarters.filter(function (x) { return x.id !== existing.id; });
-    const r = await Store.savePlan({ major: plan.major, otherMajors: plan.otherMajors, dreamSchools: plan.dreamSchools, quarters: quarters });
-    if (r && r.ok === false) { alert('Could not delete: ' + r.error); return; }
-    o.remove(); await refreshCache(); renderBoard();
+    if (!window.confirm('Delete ' + existing.term + '?')) 
+      return;
+    const quarters = plan.quarters.filter(function (x) { 
+      return x.id !== existing.id; 
+    });
+    const r = await Store.savePlan({ 
+      major: plan.major, 
+      otherMajors: plan.otherMajors, 
+      dreamSchools: plan.dreamSchools, 
+      quarters: quarters 
+    });
+    if (r && r.ok === false) { 
+      alert('Could not delete: ' + r.error); 
+      return; 
+    }
+    o.remove(); 
+    await refreshCache(); 
+    renderBoard();
   };
 }
 
@@ -305,12 +463,27 @@ document.getElementById('page-board').addEventListener('click', async function (
   const t = e.target.closest('[data-cw]');
   if (!t) return;
   const a = t.dataset.cw;
-  if (Store.guest) { showGuestPrompt(); return; }
+  if (Store.guest) { 
+    showGuestPrompt(); 
+    return; }
   if (a === 'share') {
-    if (plans.some(function (p) { return p.id === myPlanId(); })) { openPlanId = myPlanId(); renderBoard(); window.scrollTo(0, 0); }
+    if (plans.some(function (p) { 
+      return p.id === myPlanId(); 
+    })) { openPlanId = myPlanId(); 
+      renderBoard(); 
+      window.scrollTo(0, 0); 
+    }
     else openGoalsModal();
-  } else if (a === 'open') { openPlanId = t.dataset.id; renderBoard(); window.scrollTo(0, 0); }
-  else if (a === 'back') { openPlanId = null; renderBoard(); window.scrollTo(0, 0); }
+  } else if (a === 'open') { 
+    openPlanId = t.dataset.id; 
+    renderBoard(); 
+    window.scrollTo(0, 0); 
+  }
+  else if (a === 'back') { 
+    openPlanId = null; 
+    renderBoard(); 
+    window.scrollTo(0, 0); 
+  }
   else if (a === 'goals') openGoalsModal();
   else if (a === 'addq') openQuarterModal();
   else if (a === 'editq') openQuarterModal(t.dataset.id);
@@ -318,9 +491,12 @@ document.getElementById('page-board').addEventListener('click', async function (
     busy(t, async function () {
       const inp = document.getElementById('cwCmInput');
       const text = inp.value.trim();
-      if (!text) return;
+      if (!text) 
+        return;
       const r = await Store.addPlanComment(openPlanId, text);
-      if (r && r.ok === false) { alert('Could not send: ' + r.error); return; }
+      if (r && r.ok === false) { alert('Could not send: ' + r.error); 
+        return; 
+      }
       inp.value = ''; loadPlanComments(openPlanId);
     });
   } else if (a === 'cm-del') {
@@ -329,7 +505,8 @@ document.getElementById('page-board').addEventListener('click', async function (
 });
 document.getElementById('page-board').addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && e.target.id === 'cwCmInput') {
-    const b = document.querySelector('[data-cw="cm-send"]'); if (b) b.click();
+    const b = document.querySelector('[data-cw="cm-send"]'); 
+    if (b) b.click();
   }
 });
 
