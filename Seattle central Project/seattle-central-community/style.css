@@ -495,7 +495,7 @@
   .btn-ghost{background:var(--bg); color:var(--ink-soft);}
 
   /* hide desktop-only panels on mobile */
-  @media (max-width: 899px){
+  @media (width < 900px){
     .desktop-nav, .desktop-aside{ display:none; }
   }
 
@@ -904,37 +904,55 @@
 }
 
 /* phones: 16px inputs stop iPhone from zooming in when you tap a box */
-@media (max-width: 899px){
+@media (width < 900px){
   input, select, textarea{ font-size:16px !important; }
   .goal-edit input{ width:48px; }
 }
 
 @keyframes pop{ from{ opacity:0; transform:translateY(8px) scale(.98); } to{ opacity:1; transform:none; } }
 
-/* ---------- DESKTOP LAYOUT (kept last so it wins over the phone rules) ---------- */
+/* Tablets keep the bottom navigation and gain reading width without adding sidebars. */
+@media (600px <= width < 900px){
+  .app, .bottomnav{ max-width:680px; }
+  .fab{ right:max(18px, calc(50% - 340px + 18px)); }
+}
+
+/* Desktop gives the feed the flexible track and brings back the right rail
+   only when all three columns have enough reading room. */
 @media (min-width: 900px){
-  :root{ --nav-h: 0px; }
+  :root{ --nav-h:0px; --topbar-h:76px; --desktop-shell:1552px; }
   body{ align-items:flex-start; padding:0; }
   .app{
-    max-width:1200px; width:100%; margin:0 auto;
+    max-width:var(--desktop-shell); width:calc(100% - 48px); margin:0 auto;
     min-height:100vh; box-shadow:none; background:transparent;
     display:grid;
-    grid-template-columns: 240px minmax(0, 1fr) 320px;
+    grid-template-columns: clamp(220px, calc(17vw + 30px), 286px) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
     grid-template-areas:
-      "topbar topbar topbar"
-      "guest guest guest"
-      "sidenav main aside";
+      "topbar topbar"
+      "guest guest"
+      "sidenav main";
   }
-  .topbar{ grid-area: topbar; }
-  .guest-bar{ grid-area: guest; }
+  .topbar{ grid-area:topbar; padding:14px 24px; }
+  .topbar .brand{ font-size:1.375rem; gap:10px; }
+  .topbar .mark{ width:36px; height:36px; }
+  .topbar .icon-btn{ width:47px; height:47px; }
+  .topbar .icon-btn svg{ width:21px; height:21px; }
+  .guest-bar{ grid-area:guest; padding:8px 24px; font-size:.9375rem; }
+  .guest-bar .btn{ font-size:.9375rem; }
+  /* Paint the header and guest bar edge to edge while keeping their content aligned to the grid. */
+  .topbar, .guest-bar{
+    border-image:linear-gradient(var(--surface) calc(100% - 1px), var(--line) 0) 0 fill / 0 / 0 100vw;
+  }
   .school-bar{ display:none; }
-  main{ grid-area: main; padding: 0 24px 60px; max-width:680px; width:100%; min-width:0; justify-self:center; }
-  .fab{ right: max(24px, calc(50% - 600px + 24px)); bottom:32px; }
+  main{ grid-area: main; padding:0 12px 80px; max-width:860px; width:100%; min-width:0; justify-self:center; }
+  .fab{ right:max(36px, calc((100% - var(--desktop-shell)) / 2 + 20px)); bottom:24px; height:58px; font-size:1rem; }
   .bottomnav{ display:none !important; }
   .comment-input-row{ bottom:0; }
   .comment-input-wrap{ bottom:0 !important; }
   .filter-row{ flex-wrap:wrap; overflow:visible; }
+  /* Separate the first row of board filters from the header or guest bar. */
+  #page-board .filter-row{ padding-top:12px; }
   .board-cat{ background:var(--surface); border-color:var(--line); }
   .board-cat:hover{ border-color:var(--mint); }
   .modal-overlay{ align-items:center; justify-content:center; padding:24px; }
@@ -946,27 +964,28 @@
     grid-area: sidenav; padding:24px 16px; position:sticky; top:var(--topbar-h); height:fit-content;
   }
   .desktop-nav .dn-item{
-    display:flex; align-items:center; gap:12px;
-    padding:11px 14px; border-radius:12px; cursor:pointer;
-    font-size:14.5px; font-weight:600; color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+    padding:11px 12px; border-radius:12px; cursor:pointer;
+    font-size:1rem; font-weight:600; color:var(--ink-soft);
     transition: background .15s, color .15s;
     width:100%; background:none; border:none; text-align:left;
   }
-  .desktop-nav .dn-item .ic{ font-size:18px; width:22px; text-align:center; }
+  .desktop-nav .dn-item .ic{ flex:none; font-size:20px; width:23px; text-align:center; }
+  .desktop-nav .dn-item .soon-tag{ flex:none; margin-left:0; }
   .desktop-nav .dn-item:hover{ background:var(--bg); color:var(--ink); }
   .desktop-nav .dn-item.active{ background:var(--mint-soft); color:#1E4CA2; }
   .desktop-nav .dn-divider{ height:1px; background:var(--line); margin:10px 14px; }
   .desktop-nav .dn-schools{ padding:0 14px; }
   .desktop-nav .dn-schools h4{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); margin: 14px 0 8px; }
-  .desktop-nav .school-chip{ display:block; width:100%; text-align:left; margin-bottom:6px; border-radius:10px; }
+  .desktop-nav .school-chip{ display:block; width:100%; text-align:left; white-space:normal; margin-bottom:6px; border-radius:10px; }
 
   /* desktop right rail */
   .desktop-aside{
-    grid-area: aside; padding:24px 24px 24px 0;
-    display:flex; flex-direction:column; gap:18px; position:sticky; top:var(--topbar-h); height:fit-content;
+    grid-area:aside; padding:24px 16px 24px 8px;
+    display:none; flex-direction:column; gap:18px; position:sticky; top:var(--topbar-h); height:fit-content;
   }
-  .aside-card{ border:1px solid var(--line); border-radius:var(--radius); padding:16px; background:var(--surface); }
-  .aside-card h4{ font-family:var(--font-display); font-size:14px; margin-bottom:12px; }
+  .aside-card{ border:1px solid var(--line); border-radius:var(--radius); padding:18px; background:var(--surface); }
+  .aside-card h4{ font-family:var(--font-display); font-size:1.0625rem; margin-bottom:12px; }
   .aside-story{ display:flex; flex-direction:column; gap:2px; padding:8px 0; border-bottom:1px solid var(--line); }
   .aside-story:last-child{ border-bottom:none; }
   .aside-story .route{ font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; }
@@ -975,8 +994,15 @@
   .aside-cta h4{ color:#9CB4F2; }
   .aside-cta p{ font-size:12.5px; line-height:1.6; opacity:.85; margin-bottom:12px; }
 }
-@media (min-width: 1300px){
-  .app{ grid-template-columns: 260px minmax(0, 1fr) 340px; }
+@media (min-width: 1200px){
+  .app{
+    grid-template-columns:clamp(220px, calc(15vw + 30px), 286px) minmax(0, 1fr) clamp(250px, 21vw, 340px);
+    grid-template-areas:
+      "topbar topbar topbar"
+      "guest guest guest"
+      "sidenav main aside";
+  }
+  .desktop-aside{ display:flex; }
 }
 
 /* sign up: school email notice */
@@ -1036,16 +1062,39 @@
   .ld-title{ font-size:31px; }
   .ld-nav{ padding:14px 12px; }
 }
-@media (min-width: 760px){
-  .ld-nav{ padding:20px 32px; }
-  .ld-hero{ grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; gap:40px; padding:9vh 32px 24px; }
-  .ld-bub{ font-size:15.5px; padding:13px 16px; }
-  .ld-title{ font-size:50px; }
-  .ld-sub{ font-size:17px; }
+/* Tablet keeps a readable single-column hero and two feature cards per row.
+   The desktop hero shares one width and gutter with the header and cards. */
+@media (760px <= width < 900px){
+  .ld-hero, .ld-notes{ max-width:680px; }
+  .ld-title{ font-size:2.75rem; }
+  .ld-ctas{ flex-direction:row; align-items:center; }
+}
+@media (min-width: 900px){
+  .landing{ --welcome-width:1520px; --welcome-gutter:clamp(32px, 4vw, 76px); }
+  .ld-nav, .ld-hero, .ld-notes, .ld-foot{
+    max-width:var(--welcome-width);
+    padding-inline:var(--welcome-gutter);
+  }
+  .ld-nav{ min-height:80px; }
+  .ld-nav .brand{ font-size:clamp(1.25rem, 1rem + .45vw, 1.5rem); gap:10px; }
+  .ld-nav .mark{ width:36px; height:36px; flex:none; }
+  .ld-btn, .ld-link{ font-size:1rem; }
+  .ld-btn-sm{ min-height:42px; }
+  .ld-hero{ grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:center; gap:clamp(28px, 4vw, 66px); padding-block:clamp(36px, 6vh, 76px) 24px; }
+  .ld-bubbles{ gap:14px; }
+  .ld-bub{ max-width:92%; font-size:clamp(1rem, .8rem + .38vw, 1.1875rem); padding:15px 18px; }
+  .ld-bub small{ font-size:.875rem; }
+  .ld-title{ font-size:clamp(2.65rem, 1.375rem + 2.35vw, 4rem); }
+  .ld-title span{ display:block; }
+  .ld-tag{ font-size:.875rem; }
+  .ld-sub{ font-size:clamp(1.0625rem, .875rem + .35vw, 1.3125rem); max-width:44ch; }
   .ld-ctas{ flex-direction:row; align-items:center; gap:10px; }
-  .ld-notes{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:20px; padding:36px 32px 28px; }
-  .ld-note{ padding:18px; }
-  .ld-note h3{ font-size:16px; }
+  .ld-notes{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:clamp(16px, 1.6vw, 26px); padding-block:24px 24px; }
+  .ld-note{ padding:clamp(16px, 1.5vw, 24px); }
+  .ld-note h3{ font-size:1.125rem; }
+  .ld-note p{ font-size:1rem; }
+  .ld-ic{ font-size:1.375rem; }
+  .ld-foot{ padding-top:38px; font-size:.875rem; }
 }
 
 /* ===== Review comments, tags, and class pages ===== */
@@ -1359,18 +1408,15 @@
   .frow-t{ margin:0; font-size:15px; font-weight:700; line-height:1.35; color:var(--ink); overflow-wrap:anywhere; }
   .frow-m{ margin:3px 0 0; font-size:12.5px; color:var(--ink-soft); }
   .hchip.more{ color:var(--ink-soft); }
-  @media (min-width:900px){ .hchips{ flex-wrap:nowrap; gap:4px; overflow-x:auto; -webkit-mask-image:none; mask-image:none; } .hchip{ padding:0 9px; font-size:12.5px; height:32px; } }
-  @media (min-width:900px) and (max-width:1279px){ .hchips{ flex-wrap:wrap; overflow:visible; } }
   @media (max-width:520px){ .htools{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } .htool{ width:100%; } }
-  @media (min-width:521px){ .htools{ flex-wrap:nowrap; gap:5px; } .htool{ padding:0 10px; font-size:12.5px; } .htools-l{ font-size:12px; white-space:nowrap; } }
-  @media (min-width:900px) and (max-width:1279px){ .htools{ flex-wrap:wrap; } }
+  @media (width > 520px){ .htools{ flex-wrap:nowrap; gap:5px; } .htool{ padding:0 10px; font-size:12.5px; } .htools-l{ font-size:12px; white-space:nowrap; } }
   /* Plan your classes: small label on top, then the four buttons in equal columns */
   .htools{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:10px; }
   .htools-l{ display:block !important; grid-column:1 / -1; margin:0 0 2px 2px; font-size:12px; }
   .htool{ width:100%; justify-content:center; padding:0 6px !important; }
   @media (max-width:520px){ .htools{ grid-template-columns:repeat(2,minmax(0,1fr)); } .htools-l{ display:none !important; } }
-  @media (min-width:900px) and (max-width:1279px){ .htools{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  @media (min-width:521px) and (max-width:1279px){ .htools{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  /* Keep tool labels in two columns until the desktop feed can fit all four. */
+  @media (520px < width < 1200px){ .htools{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
   /* ---- Home feed: cards with a short preview ---- */
   .fcard{ margin:0; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); cursor:pointer; }
@@ -1390,3 +1436,23 @@
 
   /* Demo-mode reminder (only on localhost) */
   .dev-strip{ position:fixed; left:50%; top:6px; transform:translateX(-50%); z-index:2000; max-width:calc(100% - 24px); padding:4px 12px; border-radius:999px; background:#FFF2DE; border:1px solid #F2D58A; color:#7A5200; font-size:11.5px; font-weight:700; text-align:center; pointer-events:none; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+
+/* Desktop reading sizes apply to shared cards and detail pages. Keep spacing
+   compact enough for the Home feed to start near the first screen. */
+@media (min-width:900px){
+  .section-head h2, .hero-ask h2{ font-size:1.5rem; }
+  .hero-ask{ padding:19px 22px; }
+  .hero-ask p, .aside-copy, .how-step p, .hot-main p{ font-size:.9375rem; }
+  .hero-form input, .hero-btn{ height:48px; font-size:1rem; }
+  .hchip, .pill, .htool{ font-size:.875rem; }
+  .hchip{ height:36px; }
+  .htool{ min-height:36px; }
+  .hot-main h3{ font-size:1.25rem; }
+  .hot-row .t, .post-title, .menu-item, .story-full h3, .tool-txt b{ font-size:1.0625rem; }
+  .fc-title, .profile-head h3{ font-size:1.1875rem; }
+  .post-detail .post-title{ font-size:1.5rem; }
+  .fc-body, .post-body, .post-detail .post-body, .comment .c-text, .story-full p{ font-size:1rem; }
+  .post-meta, .fc-head, .fc-tag, .post-tag, .profile-head p, .menu-item .right,
+  .tool-txt span, .comment .c-name{ font-size:.875rem; }
+  .post-meta, .fc-head{ flex-wrap:wrap; }
+}
