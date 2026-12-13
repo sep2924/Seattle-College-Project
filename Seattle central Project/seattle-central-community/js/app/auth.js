@@ -75,9 +75,10 @@ function showAuth() {
   document.getElementById('onboardGate').hidden = true;
   document.getElementById('authGate').hidden = false;
   document.getElementById('appRoot').hidden = true;
-  const demo = !Store.supabaseEnabled();
+  // Use the initialized mode so URL changes cannot relabel the current session.
+  const demo = Store.mode === 'local';
   document.getElementById('modeBanner').textContent = demo
-    ? 'Demo mode: data stays in this browser until you add Supabase keys in js/config.js. Classmates on other phones will not see your posts yet.'
+    ? 'Demo mode: your changes are saved only in this browser.'
     : 'Live mode: posts are shared with signed-in Seattle Central students.';
   document.getElementById('modeBanner').className = 'mode-banner ' + (demo ? 'warn' : 'ok');
   document.getElementById('modeBanner').hidden = !demo;
@@ -133,12 +134,12 @@ function showOnboard() {
 
 async function boot() {
   await Store.init();
-  // A small reminder strip while testing on your own computer with demo data.
-  if (Store.isLocalDev && Store.isLocalDev()) {
+  // Show the strip for every browser-backed session, including a missing-client fallback.
+  if (Store.mode === 'local') {
     const strip = document.createElement('div');
     strip.className = 'dev-strip';
     strip.setAttribute('role', 'status');
-    strip.textContent = 'Demo mode on your computer: fake data, nothing reaches the real site.';
+    strip.textContent = 'Demo mode: your changes are saved only in this browser.';
     document.body.appendChild(strip);
   }
   window.addEventListener('pagehide', function () { Store.flushPrivate(); });
