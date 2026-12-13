@@ -5,23 +5,36 @@
 // ================= Class page: path, requirements (added by students), taken together =================
 const CONFIRM_VOTES = 3;
 function linkStatus(l) {
-  if (l.up >= CONFIRM_VOTES && l.up > l.down) return 'ok';
-  if (l.down >= CONFIRM_VOTES && l.down > l.up) return 'hidden';
+  if (l.up >= CONFIRM_VOTES && l.up > l.down)
+    return 'ok';
+  if (l.down >= CONFIRM_VOTES && l.down > l.up) 
+    return 'hidden';
   return 'sug';
 }
 function classInfo(key) {
   const e = courseIndex()[key];
   let code = e && e.code;
   if (!code) {
-    const l = courseLinks.find(function (x) { return x.fromKey === key || x.toKey === key; });
+    const l = courseLinks.find(function (x) { 
+      return x.fromKey === key || x.toKey === key; 
+    }
+  );
     if (l) code = l.fromKey === key ? l.fromCode : l.toCode;
   }
   if (!code) code = key.replace(/^([A-Z]+)(\d)/, '$1 $2');
-  return { key: key, code: normCode(code), name: (e && e.name) || '', reviews: e ? e.reviews : [] };
+  return { 
+    key: key, 
+    code: normCode(code), 
+    name: (e && e.name) || '', 
+    reviews: e ? e.reviews : [] 
+  };
 }
 function shortName(key) {
   const i = classInfo(key);
-  return { code: i.code, name: i.name };
+  return { 
+    code: i.code, 
+    name: i.name 
+  };
 }
 function bestLink(list, key) {
   const sj = subjOf(classInfo(key).code);
@@ -30,22 +43,33 @@ function bestLink(list, key) {
   })[0];
 }
 function seqPathHTML(key) {
-  const ok = courseLinks.filter(function (l) { return linkStatus(l) === 'ok'; });
-  const seen = {}; seen[key] = 1;
-  const back = [], fwd = [];
+  const ok = courseLinks.filter(function (l) { 
+    return linkStatus(l) === 'ok'; 
+  });
+  const seen = {}; 
+  seen[key] = 1;
+  const back = [], 
+  fwd = [];
   let cur = key;
   for (let i = 0; i < 3; i++) {
     const c = cur;
-    const p = bestLink(ok.filter(function (l) { return l.toKey === c && !seen[l.fromKey]; }), key);
+    const p = bestLink(ok.filter(function (l) { 
+      return l.toKey === c && !seen[l.fromKey]; 
+    }), key);
     if (!p) break;
-    seen[p.fromKey] = 1; back.unshift(p.fromKey); cur = p.fromKey;
+    seen[p.fromKey] = 1; 
+    back.unshift(p.fromKey); 
+    cur = p.fromKey;
   }
   cur = key;
   for (let i = 0; i < 3; i++) {
     const c = cur;
-    const n = bestLink(ok.filter(function (l) { return l.fromKey === c && !seen[l.toKey]; }), key);
+    const n = bestLink(ok.filter(function (l) { 
+      return l.fromKey === c && !seen[l.toKey]; }), key);
     if (!n) break;
-    seen[n.toKey] = 1; fwd.push(n.toKey); cur = n.toKey;
+    seen[n.toKey] = 1; 
+    fwd.push(n.toKey); 
+    cur = n.toKey;
   }
   if (!back.length && !fwd.length) {
     return '<div class="cls-card"><div class="cls-h"><h3>Class path</h3></div><p class="cls-empty">The path shows up once a class before or after this one is confirmed by ' + CONFIRM_VOTES + ' students.</p></div>';
@@ -55,7 +79,11 @@ function seqPathHTML(key) {
     return cur ? '<span class="seq-node cur" aria-current="true"><b>' + escapeHtml(s.code) + '</b><small>This class</small></span>'
       : '<button type="button" class="seq-node" data-class-open="' + escapeHtml(k) + '"><b>' + escapeHtml(s.code) + '</b>' + (s.name ? '<small>' + escapeHtml(s.name) + '</small>' : '') + '</button>';
   }
-  const parts = back.map(function (k) { return node(k); }).concat([node(key, true)]).concat(fwd.map(function (k) { return node(k); }));
+  const parts = back.map(function (k) { 
+    return node(k);
+  }).concat([node(key, true)]).concat(fwd.map(function (k) { 
+    return node(k); 
+  }));
   return '<div class="cls-card"><div class="cls-h"><h3>Class path</h3><span class="cls-src">Confirmed by students</span></div>' +
     '<div class="seq-path">' + parts.join('<span class="seq-arrow" aria-hidden="true">›</span>') + '</div>' +
     '<p class="cls-tip">Tap a class to open its page.</p></div>';
@@ -89,27 +117,44 @@ function sortLinks(list) {
 }
 function tagShare(key, tag) {
   const e = courseIndex()[key];
-  const tagged = (e ? e.reviews : []).filter(function (r) { return (r.tags || []).length; });
-  if (tagged.length < 2) return 0;
-  return tagged.filter(function (r) { return r.tags.indexOf(tag) >= 0; }).length / tagged.length;
+  const tagged = (e ? e.reviews : []).filter(function (r) { 
+    return (r.tags || []).length; 
+  });
+  if (tagged.length < 2) 
+    return 0;
+  return tagged.filter(function (r) { 
+    return r.tags.indexOf(tag) >= 0; 
+  }).length / tagged.length;
 }
 function togetherHTML(key) {
-  if (Store.guest) return '';
+  if (Store.guest) 
+    return '';
   const counts = {};
   let plansWith = 0;
   plans.forEach(function (p) {
     let had = false;
     const seen = {};
     (p.quarters || []).forEach(function (q) {
-      const keys = (q.classes || []).map(function (c) { return codeKey(c.code); }).filter(Boolean);
+      const keys = (q.classes || []).map(function (c) { 
+        return codeKey(c.code); 
+      }).filter(Boolean);
       if (keys.indexOf(key) < 0) return;
       had = true;
-      keys.forEach(function (k) { if (k !== key && !seen[k]) { seen[k] = 1; counts[k] = (counts[k] || 0) + 1; } });
+      keys.forEach(function (k) { 
+        if (k !== key && !seen[k]) { 
+        seen[k] = 1; 
+        counts[k] = (counts[k] || 0) + 1; 
+      } 
+      });
     });
     if (had) plansWith++;
   });
-  const rows = Object.keys(counts).filter(function (k) { return counts[k] >= 3; })
-    .sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); }).slice(0, 5);
+  const rows = Object.keys(counts).filter(function (k) { 
+    return counts[k] >= 3; 
+  })
+    .sort(function (a, b) { 
+      return counts[b] - counts[a] || a.localeCompare(b); 
+    }).slice(0, 5);
   const heavyHere = tagShare(key, 'Heavy workload') >= 0.5;
   const body = rows.length ? rows.map(function (k) {
     const s = shortName(k);
@@ -126,29 +171,40 @@ function renderClassPage() {
   const el = document.getElementById('page-class');
   if (!el) return;
   const key = classKey;
-  if (!key) { el.innerHTML = emptyHTML('Class not found', 'Pick a class from Professor Reviews.'); return; }
+  if (!key) { el.innerHTML = emptyHTML('Class not found', 'Pick a class from Professor Reviews.'); 
+    return; }
   const info = classInfo(key);
   const revs = recent(info.reviews);
   const profs = [];
-  revs.forEach(function (r) { const n = canonicalProfName(r.prof); if (profs.indexOf(n) < 0) profs.push(n); });
-  const before = sortLinks(courseLinks.filter(function (l) { return l.toKey === key && linkStatus(l) !== 'hidden'; }));
-  const after = sortLinks(courseLinks.filter(function (l) { return l.fromKey === key && linkStatus(l) !== 'hidden'; }));
+  revs.forEach(function (r) { 
+    const n = canonicalProfName(r.prof); 
+    if (profs.indexOf(n) < 0) profs.push(n); 
+  });
+  const before = sortLinks(courseLinks.filter(function (l) { 
+    return l.toKey === key && linkStatus(l) !== 'hidden'; 
+  }));
+  const after = sortLinks(courseLinks.filter(function (l) { 
+    return l.fromKey === key && linkStatus(l) !== 'hidden'; 
+  }));
   el.innerHTML =
     '<div class="post-detail-head"><button class="back-btn" type="button" data-go="professors">Back</button></div>' +
     '<div class="cls-head"><h2>' + escapeHtml(info.code) + (info.name ? ' · ' + escapeHtml(info.name) : '') + '</h2>' +
     '<div class="cls-meta">' + plural(revs.length, 'review') + (profs.length ? ' · ' + escapeHtml(profs.slice(0, 3).join(', ')) + (profs.length > 3 ? ' +' + (profs.length - 3) : '') : '') + '</div></div>' +
     seqPathHTML(key) +
     '<div class="cls-card"><div class="cls-h"><h3>Before this class</h3><span class="cls-src">Added by students</span></div>' +
-    (before.map(function (l) { return linkRowHTML(l, 'before'); }).join('') || '<p class="cls-empty">Nobody has added a class yet. Know what you need first?</p>') +
+    (before.map(function (l) { 
+      return linkRowHTML(l, 'before'); }).join('') || '<p class="cls-empty">Nobody has added a class yet. Know what you need first?</p>') +
     (CLASS_PATHS_LOCKED ? '' : '<button type="button" class="lk-add" data-ladd="before">+ Add a class needed before</button>') + '</div>' +
     '<div class="cls-card"><div class="cls-h"><h3>After this class</h3><span class="cls-src">Added by students</span></div>' +
-    (after.map(function (l) { return linkRowHTML(l, 'after'); }).join('') || '<p class="cls-empty">Nobody has added a next class yet.</p>') +
+    (after.map(function (l) { 
+      return linkRowHTML(l, 'after'); }).join('') || '<p class="cls-empty">Nobody has added a next class yet.</p>') +
     (CLASS_PATHS_LOCKED ? '' : '<button type="button" class="lk-add" data-ladd="after">+ Add a class that comes after</button>') + '</div>' +
     '<p class="cls-tip cls-disclaimer">Added and checked by students, not official. Always confirm with an advisor or the course catalog.</p>' +
     togetherHTML(key) +
     '<div class="section-head"><h2>Reviews (' + revs.length + ')</h2></div>' +
     (REVIEWS_LOCKED ? reviewsSoonHTML() : '') +
-    '<div class="prof-list">' + (revs.map(function (r) { return profFullHTML(r, true); }).join('') ||
+    '<div class="prof-list">' + (revs.map(function (r) { 
+      return profFullHTML(r, true); }).join('') ||
       (REVIEWS_LOCKED ? emptyHTML('No reviews yet', 'Professor reviews are coming soon.') : emptyHTML('No reviews yet', 'Be the first to review this class.', 'Write a review', 'review-class'))) + '</div>' +
     (revs.length && !REVIEWS_LOCKED ? '<div class="cls-write"><button class="btn btn-primary" type="button" data-empty-action="review-class">Write a review for this class</button></div>' : '') +
     guestFoot();
@@ -169,13 +225,23 @@ function openLinkModal(side) {
     '<p class="form-error" id="lkErr"></p>' +
     '<div class="modal-actions"><button class="btn btn-ghost" type="button" id="lkCancel">Cancel</button><button class="btn btn-primary" type="button" id="lkSave">Add</button></div>');
   o.querySelector('#lkSide').onclick = function (e) {
-    const b = e.target.closest('.q-pill'); if (!b) return;
+    const b = e.target.closest('.q-pill'); 
+    if (!b) 
+      return;
     sideNow = b.dataset.s;
-    o.querySelectorAll('#lkSide .q-pill').forEach(function (x) { x.classList.toggle('on', x === b); });
+    o.querySelectorAll('#lkSide .q-pill').forEach(function (x) { 
+      x.classList.toggle('on', x === b); 
+    });
   };
-  o.querySelector('#lkCancel').onclick = function () { o.remove(); };
+  o.querySelector('#lkCancel').onclick = function () {
+     o.remove(); 
+    };
   const err = o.querySelector('#lkErr');
-  o.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', function () { err.textContent = ''; }); });
+  o.querySelectorAll('input').forEach(function (i) { 
+    i.addEventListener('input', function () { 
+      err.textContent = ''; 
+    }); 
+  });
   o.querySelector('#lkSave').onclick = function () {
     busy(this, async function () {
       const raw = o.querySelector('#lkCode').value;
@@ -189,22 +255,37 @@ function openLinkModal(side) {
         note: o.querySelector('#lkNote').value,
         source: o.querySelector('#lkSrc').value
       });
-      if (!r || r.ok === false) { err.textContent = (r && r.error) || 'Could not add. Please try again.'; return; }
+      if (!r || r.ok === false) { 
+        err.textContent = (r && r.error) || 'Could not add. Please try again.'; 
+        return; 
+      }
       o.remove();
-      try { courseLinks = await Store.listCourseLinks(); } catch (e2) {}
+      try { 
+        courseLinks = await Store.listCourseLinks(); 
+
+      } catch (e2) {}
       renderClassPage();
       showToast('Added. It shows as Suggested until ' + CONFIRM_VOTES + ' students confirm it.');
     });
   };
-  setTimeout(function () { o.querySelector('#lkCode').focus(); }, 50);
+  setTimeout(function () { 
+    o.querySelector('#lkCode').focus(); 
+  }, 50);
 }
 function openReviewOnClass(r) {
-  if (!r) { showToast('That review was deleted.'); return; }
+  if (!r) { showToast('That review was deleted.'); 
+    return; }
   const k = courseOpenAttr(r);
   rvOpen.add(String(r.id));
   markSeen(r);
-  if (!k) { navTo('professors'); return; }
+  if (!k) { 
+    navTo('professors'); 
+    return; 
+  }
   pendingReview = String(r.id);
-  if (hashPage().name === 'class' && classKey === k) { goPage('class', k); return; }
+  if (hashPage().name === 'class' && classKey === k) { 
+    goPage('class', k); 
+    return; 
+  }
   navTo('class', k);
 }
