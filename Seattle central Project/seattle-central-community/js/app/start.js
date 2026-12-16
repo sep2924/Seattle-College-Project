@@ -4,15 +4,21 @@
 
 let skipHashFor = null;
 window.addEventListener('hashchange', function () {
-  if (document.getElementById('appRoot').hidden) return;
-  if (skipHashFor && location.hash === skipHashFor) { skipHashFor = null; return; }
+  if (document.getElementById('appRoot').hidden) 
+    return;
+  if (skipHashFor && location.hash === skipHashFor) { 
+    skipHashFor = null; 
+    return; 
+  }
   skipHashFor = null;
   const h = hashPage();
   goPage(h.name, h.extra);
 });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(function () {});
+  navigator.serviceWorker.register('sw.js').catch(function () {
+    
+  });
 }
 
 boot();

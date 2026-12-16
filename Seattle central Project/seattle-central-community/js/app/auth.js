@@ -3,14 +3,23 @@
 // functions and variables. Load order matters: see the <script> tags at the bottom of index.html.
 
 const onboardCopy = [
-  { t: 'A campus feed, not a group chat', p: 'Boards, transfer stories, and professor reviews for Seattle Central students. Unofficial and student-run.' },
-  { t: 'Fully anonymous', p: 'Please join with your school email. Posts and comments never show your name, nickname, or email. Be kind — report anything that feels unsafe.' },
-  { t: 'Post where it belongs', p: 'Write posts on Boards, stories on Transfers, reviews on Profs. Your timer and schedule stay private on My Page.' }
+  { t: 'A campus feed, not a group chat', 
+    p: 'Boards, transfer stories, and professor reviews for Seattle Central students. Unofficial and student-run.' 
+  },
+  { t: 'Fully anonymous', 
+    p: 'Please join with your school email. Posts and comments never show your name, nickname, or email. Be kind — report anything that feels unsafe.' 
+  },
+  { t: 'Post where it belongs', 
+    p: 'Write posts on Boards, stories on Transfers, reviews on Profs. Your timer and schedule stay private on My Page.' 
+  }
 ];
 
 function renderOnboard() {
   const s = onboardCopy[onboardStep];
-  document.getElementById('onboardSlides').innerHTML = `<h1 class="gate-title">${s.t}</h1><p class="gate-lede">${s.p}</p><p class="onboard-dots">${onboardCopy.map(function (_, i) {
+  document.getElementById('onboardSlides').innerHTML = 
+  `<h1 class="gate-title">${s.t}</h1>
+  <p class="gate-lede">${s.p}</p>
+  <p class="onboard-dots">${onboardCopy.map(function (_, i) {
       return '<span class="' + (i === onboardStep ? 'on' : '') + '"></span>';
     }).join('')}</p>`;
   document.getElementById('onboardNext').textContent = onboardStep === 2 ? 'Continue' : 'Next';
@@ -36,7 +45,10 @@ function navigateHeaderHome(e) {
   }
   closeOverlays();
   // Clear guest browsing state and the route hash so refreshing keeps the welcome screen.
-  try { sessionStorage.removeItem('scc_browsing'); } catch (err) {}
+  try { 
+    sessionStorage.removeItem('scc_browsing'); 
+
+  } catch (err) {}
   history.replaceState(null, '', location.pathname + location.search);
   showLanding();
   document.getElementById('welcomeHomeLink').focus();
@@ -50,13 +62,18 @@ function hideLanding() {
 }
 document.getElementById('landingPage').addEventListener('click', function (e) {
   const b = e.target.closest('[data-landing]');
-  if (!b) return;
+  if (!b) 
+    return;
   const a = b.dataset.landing;
   if (a === 'guest') {
-    try { sessionStorage.setItem('scc_browsing', '1'); } catch (err) {}
-    hideLanding(); showEntry();
+    try { 
+      sessionStorage.setItem('scc_browsing', '1'); 
+    } catch (err) {}
+    hideLanding(); 
+    showEntry();
   } else {
-    hideLanding(); openAuth(a);
+    hideLanding(); 
+    openAuth(a);
   }
 });
 
@@ -95,26 +112,46 @@ function openAuth(mode) {
 }
 document.getElementById('authBack').onclick = function (e) {
   e.preventDefault();
-  try { sessionStorage.setItem('scc_browsing', '1'); } catch (err) {}
+  try { 
+    sessionStorage.setItem('scc_browsing', '1'); 
+  }
+   catch (err) {}
   showEntry();
 };
 
 function showGuestPrompt() {
   document.getElementById('guestPromptOverlay').classList.add('show');
 }
-document.getElementById('gpNot').onclick = function () { document.getElementById('guestPromptOverlay').classList.remove('show'); };
-document.getElementById('gpLogin').onclick = function () { openAuth('login'); };
-document.getElementById('gpSignup').onclick = function () { openAuth('signup'); };
-document.getElementById('guestBarLogin').onclick = function () { openAuth('login'); };
-document.getElementById('guestBarSignup').onclick = function () { openAuth('signup'); };
+document.getElementById('gpNot').onclick = function () { 
+  document.getElementById('guestPromptOverlay').classList.remove('show'); 
+};
+document.getElementById('gpLogin').onclick = function () { 
+  openAuth('login'); 
+};
+document.getElementById('gpSignup').onclick = function () { 
+  openAuth('signup'); 
+};
+document.getElementById('guestBarLogin').onclick = function () { 
+  openAuth('login'); 
+};
+document.getElementById('guestBarSignup').onclick = function () { 
+  openAuth('signup'); 
+};
 
 var GUEST_LOCKED = '.post[data-post-id], .hot-item[data-post-id], [data-like], .story-save-btn, #storyComposer, #profComposer, [data-empty-action], #fab, #alertsBtn, #searchBtn, [data-page="my"], [data-page="timer"], [data-page="schedule"], [data-lvote], [data-ladd], [data-ldel], [data-rv-send], [data-home-tool="schedule"], [data-home-tool="timer"]';
 document.addEventListener('click', function (e) {
-  if (!Store.guest || document.getElementById('appRoot').hidden) return;
+  if (!Store.guest || document.getElementById('appRoot').hidden) 
+    return;
   const auth = e.target.closest('[data-guest-auth]');
-  if (auth) { e.preventDefault(); e.stopPropagation(); openAuth(auth.dataset.guestAuth); return; }
-  if (e.target.closest('#guestPromptOverlay') || e.target.closest('#guestBar')) return;
-  if (e.target.closest(GUEST_LOCKED)) { e.preventDefault(); e.stopPropagation(); showGuestPrompt(); }
+  if (auth) { e.preventDefault(); e.stopPropagation(); openAuth(auth.dataset.guestAuth); 
+    return; }
+  if (e.target.closest('#guestPromptOverlay') || e.target.closest('#guestBar')) 
+    return;
+  if (e.target.closest(GUEST_LOCKED)) { 
+    e.preventDefault(); 
+    e.stopPropagation(); 
+    showGuestPrompt(); 
+  }
 }, true);
 
 function guestFoot() {
@@ -142,13 +179,21 @@ async function boot() {
     strip.textContent = 'Demo mode: your changes are saved only in this browser.';
     document.body.appendChild(strip);
   }
-  window.addEventListener('pagehide', function () { Store.flushPrivate(); });
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') Store.flushPrivate(); });
-  try { localStorage.setItem('scc_onboard_done', '1'); } catch (e) {}
+  window.addEventListener('pagehide', function () { 
+    Store.flushPrivate(); 
+  });
+  document.addEventListener('visibilitychange', function () { 
+    if (document.visibilityState === 'hidden') Store.flushPrivate(); 
+  });
+  try { 
+    localStorage.setItem('scc_onboard_done', '1'); 
+  } catch (e) {}
   if (!Store.currentUser()) {
     // Shared links (like a post) open straight in guest mode; otherwise show the welcome page.
     let browsing = false;
-    try { browsing = sessionStorage.getItem('scc_browsing') === '1'; } catch (e) {}
+    try { 
+      browsing = sessionStorage.getItem('scc_browsing') === '1'; 
+    } catch (e) {}
     const h = hashPage().name;
     if (browsing || (h !== 'home' && location.hash)) showEntry();
     else showLanding();
@@ -159,12 +204,19 @@ async function boot() {
 
 document.getElementById('onboardSkip').onclick = function () {
   localStorage.setItem('scc_onboard_done', '1');
-  if (Store.currentUser()) showApp(); else showEntry();
+  if (Store.currentUser()) showApp(); 
+  else showEntry();
 };
 document.getElementById('onboardNext').onclick = function () {
-  if (onboardStep < 2) { onboardStep++; renderOnboard(); return; }
+  if (
+    onboardStep < 2) { 
+      onboardStep++;  
+      renderOnboard(); 
+    return; }
   localStorage.setItem('scc_onboard_done', '1');
-  if (Store.currentUser()) showApp(); else showEntry();
+  if (
+    Store.currentUser()) showApp(); 
+    else showEntry();
 };
 
 let authMode = 'login';
@@ -191,8 +243,12 @@ function syncSchoolHint() {
   document.getElementById('schoolHint').hidden = !show;
 }
 document.getElementById('authEmail').addEventListener('input', syncSchoolHint);
-document.getElementById('tabLogin').onclick = function () { setAuthMode('login'); };
-document.getElementById('tabSignup').onclick = function () { setAuthMode('signup'); };
+document.getElementById('tabLogin').onclick = function () { 
+  setAuthMode('login'); 
+};
+document.getElementById('tabSignup').onclick = function () { 
+  setAuthMode('signup'); 
+};
 
 document.getElementById('authSubmit').onclick = async function () {
   const email = document.getElementById('authEmail').value;
@@ -212,10 +268,16 @@ document.getElementById('authSubmit').onclick = async function () {
       ? await Store.signUp(email, nickname, password)
       : await Store.logIn(email, password);
   } catch (e) {
-    result = { ok: false, error: 'Something went wrong. Please try again.' };
+    result = { 
+      ok: false, 
+      error: 'Something went wrong. Please try again.' 
+    };
   }
   btn.disabled = false;
-  if (!result.ok) { err.textContent = result.error; return; }
+  if (!result.ok) { 
+    err.textContent = result.error; 
+    return; 
+  }
   if (result.confirmEmail) {
     setAuthMode('login');
     err.textContent = 'Account created. Check your email to confirm, then log in.';
@@ -226,20 +288,33 @@ document.getElementById('authSubmit').onclick = async function () {
 };
 
 document.querySelectorAll('.navbtn, .dn-item').forEach(function (btn) {
-  btn.addEventListener('click', function () { navTo(btn.dataset.page); });
+  btn.addEventListener('click', function () { 
+    navTo(btn.dataset.page); 
+  });
 });
-document.getElementById('searchBtn').onclick = function () { navTo('search'); };
-document.getElementById('alertsBtn').onclick = function () { navTo('alerts'); };
+document.getElementById('searchBtn').onclick = function () { 
+  navTo('search'); 
+};
+document.getElementById('alertsBtn').onclick = function () { 
+  navTo('alerts'); 
+};
 document.getElementById('postBackBtn').onclick = function () {
   const h = lastHash || '#home';
-  if (location.hash !== h) location.hash = h; else { const hp = hashPage(); goPage(hp.name, hp.extra); }
+  if (location.hash !== h) location.hash = h; 
+  else { 
+    const hp = hashPage(); 
+    goPage(hp.name, hp.extra); 
+  }
 };
-const asideShare = document.getElementById('asideShareBtn'); if (asideShare) asideShare.onclick = openStoryModal;
+const asideShare = document.getElementById('asideShareBtn'); 
+if (asideShare) asideShare.onclick = openStoryModal;
 
 document.getElementById('fab').onclick = function () {
   const name = hashPage().name;
   if (name === 'stories') openStoryModal();
   else if (name === 'professors') openProfModal();
-  else if (name === 'class') openProfModal({ classKey: classKey });
+  else if (name === 'class') openProfModal({ 
+    classKey: classKey 
+  });
   else openModal(name === 'board' ? activeBoard : 'free');
 };
