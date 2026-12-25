@@ -5,6 +5,8 @@
 function openPost(id, skipNav, keepScroll) {
   const p = posts.find(function (x) { return String(x.id) === String(id); });
   if (!p) return;
+  // Post cards can open directly without going through the page router.
+  clearSignupConfirmation();
   openPostId = p.id;
   const comments = p.comments = p.comments || [];
   const user = Store.currentUser();

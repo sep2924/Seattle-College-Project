@@ -27,6 +27,7 @@ function renderOnboard() {
 
 // Welcome page for visitors who are not logged in.
 function showLanding() {
+  clearAuthMessages();
   document.getElementById('onboardGate').hidden = true;
   document.getElementById('authGate').hidden = true;
   document.getElementById('appRoot').hidden = true;
@@ -180,6 +181,7 @@ async function boot() {
     document.body.appendChild(strip);
   }
   window.addEventListener('pagehide', function () { 
+    clearSignupConfirmation();
     Store.flushPrivate(); 
   });
   document.addEventListener('visibilitychange', function () { 
@@ -220,7 +222,23 @@ document.getElementById('onboardNext').onclick = function () {
 };
 
 let authMode = 'login';
+let authFormRevision = 0;
+let signupConfirmationTimer;
+
+function clearSignupConfirmation() {
+  clearTimeout(signupConfirmationTimer);
+  document.getElementById('appSignupSuccess').textContent = '';
+}
+
+
+function clearAuthMessages() {
+  document.getElementById('authError').textContent = '';
+  document.getElementById('authSuccess').textContent = '';
+  clearSignupConfirmation();
+}
+
 function setAuthMode(m) {
+  authFormRevision++;
   authMode = m;
   const signup = m === 'signup';
   document.getElementById('tabLogin').classList.toggle('on', !signup);
@@ -232,7 +250,7 @@ function setAuthMode(m) {
     ? 'Posts and comments are anonymous. Signed-in students can read everything, and guests can read some recent posts.'
     : 'Welcome back. Log in with your email.';
   document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
-  document.getElementById('authError').textContent = '';
+  clearAuthMessages();
   document.getElementById('schoolNote').hidden = !signup;
   syncSchoolHint();
 }
@@ -256,15 +274,17 @@ document.getElementById('authSubmit').onclick = async function () {
   const password = document.getElementById('authPassword').value;
   const err = document.getElementById('authError');
   const btn = document.getElementById('authSubmit');
-  err.textContent = '';
-  if (authMode === 'signup' && password !== document.getElementById('authPassword2').value) {
+  const signup = authMode === 'signup';
+  const revision = authFormRevision;
+  clearAuthMessages();
+  if (signup && password !== document.getElementById('authPassword2').value) {
     err.textContent = 'The two passwords do not match.';
     return;
   }
   btn.disabled = true;
   let result;
   try {
-    result = authMode === 'signup'
+    result = signup
       ? await Store.signUp(email, nickname, password)
       : await Store.logIn(email, password);
   } catch (e) {
@@ -274,17 +294,28 @@ document.getElementById('authSubmit').onclick = async function () {
     };
   }
   btn.disabled = false;
+  // A response that leaves users signed out belongs to the form they submitted.
+  if ((!result.ok || result.confirmEmail) &&
+      (revision !== authFormRevision || document.getElementById('authGate').hidden)) return;
   if (!result.ok) { 
     err.textContent = result.error; 
     return; 
   }
   if (result.confirmEmail) {
     setAuthMode('login');
-    err.textContent = 'Account created. Check your email to confirm, then log in.';
+    // Switch forms first so the login form reset does not erase the confirmation.
+    document.getElementById('authSuccess').innerHTML =
+      '<strong class="auth-success-heading"><span class="auth-success-icon" aria-hidden="true">✓</span>Account created successfully!</strong>' +
+      '<span class="auth-success-instructions">Check your email to confirm, then log in.</span>';
     return;
   }
   Store.guest = false;
   showApp();
+  // This confirmation belongs to the first Home view after signup.
+  if (signup && hashPage().name === 'home') {
+    document.getElementById('appSignupSuccess').textContent = 'Account created. You’re signed in.';
+    signupConfirmationTimer = setTimeout(clearSignupConfirmation, 6000);
+  }
 };
 
 document.querySelectorAll('.navbtn, .dn-item').forEach(function (btn) {

@@ -667,6 +667,35 @@
   .aside-link{ font-size:13px; font-weight:700; color:#1E4CA2; text-decoration:none; }
   .empty-action{ margin-top:16px; display:inline-flex; flex:none; padding:10px 18px; }
   .form-error{ color:var(--warn); font-size:13px; font-weight:600; min-height:1.2em; margin:8px 0; }
+  /* Keep the live region in place while its empty notice takes up no space. */
+  .form-success{
+    display:flex; align-items:flex-start; gap:10px; padding:10px 12px;
+    margin:8px 0; border-radius:10px; background:#E9F7EE; color:#205C38;
+    font-size:13px; font-weight:600; line-height:1.5;
+  }
+  .form-success:empty{ display:none; }
+  .form-success::before{
+    content:""; flex:none; width:5px; height:9px; margin:3px 3px 0;
+    border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .app-signup-status .form-success{ margin:12px 18px 8px; }
+  /* Collapse the reserved error space while the verification notice is visible. */
+  #authError:empty:has(+ [role="status"] > #authSuccess:not(:empty)){ min-height:0; margin:0; }
+  #authSuccess:not(:empty){
+    display:block; margin-top:14px; padding:12px 14px; border:1px solid #B6DCC3;
+    background:#EAF6EE; font-size:14px; font-weight:400;
+  }
+  #authSuccess::before{ content:none; }
+  .auth-success-instructions{ display:block; margin-top:6px; }
+  .auth-success-heading{
+    display:flex; align-items:flex-start; gap:8px; font-size:15px; font-weight:700;
+  }
+  .auth-success-icon{
+    display:inline-grid; place-items:center; flex:none; width:20px; height:20px;
+    margin-top:1px; border-radius:50%; background:#247A45; color:#fff;
+    font-size:13px; line-height:1;
+  }
+
   .mode-banner{
     font-size:12.5px; line-height:1.5; padding:10px 12px; border-radius:10px; margin: 0 0 14px;
   }
@@ -688,6 +717,9 @@
   .gate-lede{ font-size:14.5px; line-height:1.55; color:var(--ink-soft); margin-bottom:16px; }
   .gate-fine{ font-size:12px; line-height:1.5; color:var(--ink-soft); margin-top:14px; }
   .gate-fine a{ color:#1E4CA2; }
+  #authGate #authSubmit{ width:100%; margin-top:8px; text-align:center; }
+  #authGate #authSubmit + .gate-fine{ margin-top:16px; text-align:center; }
+
   .gate-card label{ font-size:12.5px; font-weight:700; color:var(--ink-soft); display:block; margin:12px 0 6px; }
   .gate-card input{
     width:100%; border:1px solid var(--line); border-radius:var(--radius-sm);
