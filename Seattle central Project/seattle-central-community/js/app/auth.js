@@ -223,10 +223,8 @@ document.getElementById('onboardNext').onclick = function () {
 
 let authMode = 'login';
 let authFormRevision = 0;
-let signupConfirmationTimer;
 
 function clearSignupConfirmation() {
-  clearTimeout(signupConfirmationTimer);
   document.getElementById('appSignupSuccess').textContent = '';
 }
 
@@ -314,7 +312,6 @@ document.getElementById('authSubmit').onclick = async function () {
   // This confirmation belongs to the first Home view after signup.
   if (signup && hashPage().name === 'home') {
     document.getElementById('appSignupSuccess').textContent = 'Account created. You’re signed in.';
-    signupConfirmationTimer = setTimeout(clearSignupConfirmation, 6000);
   }
 };
 
