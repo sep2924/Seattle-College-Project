@@ -1252,6 +1252,9 @@
 
   /* Keep line breaks, blank lines and indents exactly as people typed them */
   .ut, .post-body, .comment .c-text{ white-space:pre-wrap; overflow-wrap:anywhere; }
+  .user-link{ color:var(--mint); text-decoration:underline; overflow-wrap:anywhere; }
+  /* Reveal a focused link even when the card preview normally clips that line. */
+  .post .post-body:focus-within{ -webkit-line-clamp:unset; }
   .comment-input-row input{ min-width:0; }
   .comment-input-row button{ flex:none; }
 
