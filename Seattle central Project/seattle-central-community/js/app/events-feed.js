@@ -3,6 +3,8 @@
 // functions and variables. Load order matters: see the <script> tags at the bottom of index.html.
 
 document.getElementById('main').addEventListener('click', function (e) {
+  // Let links inside post cards use native navigation without opening the surrounding card.
+  if (e.target.closest('a.user-link')) return;
   const likeBtn = e.target.closest('[data-like]');
   if (likeBtn) { e.stopPropagation(); toggleLike(likeBtn.dataset.like); return; }
   if (e.target.closest('[data-rv-toggle],[data-rv-send],[data-rc-edit],[data-rc-del],[data-rc-save],[data-rc-cancel],[data-rc-help],[data-rv-edit],[data-rv-del],[data-lvote],[data-ladd],[data-ldel],[data-guest-auth]')) return;

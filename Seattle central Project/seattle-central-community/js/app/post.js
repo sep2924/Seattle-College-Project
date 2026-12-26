@@ -50,7 +50,7 @@ function openPost(id, skipNav, keepScroll) {
         <div class="c-avatar">${escapeHtml(initials)}</div>
         <div class="c-body">
           <div class="c-name">${escapeHtml(label)}${canEdit ? ' (you)' : ''}</div>
-          <div class="c-text">${escapeHtml(c.text)}</div>
+          <div class="c-text">${linkify(c.text)}</div>
           <div class="c-time">${escapeHtml(c.ts ? timeAgo(c.ts) : '')}${c.edited ? ' · edited' : ''}</div>
           <div class="comment-actions">
             ${c.id ? `<button class="text-action c-reply" type="button" data-reply-comment="${idx}" data-label="${escapeHtml(label)}">Reply</button>` : ''}
@@ -64,7 +64,7 @@ function openPost(id, skipNav, keepScroll) {
       <div class="post-detail">
         <div class="post-meta"><span class="post-tag">${escapeHtml(boardNames[p.board] || p.board || 'Post')}</span><span>·</span><span>Seattle Central</span><span>·</span><span>${escapeHtml(timeAgo(p.ts))}${p.edited ? ' · edited' : ''}</span>${sampleBadge(p)}</div>
         <h2 class="post-title">${escapeHtml(p.title)}</h2>
-        <p class="post-body">${escapeHtml(p.body)}</p>
+        <p class="post-body">${linkify(p.body)}</p>
         <div class="post-foot">${likeBtnHTML(p)}<span>${commentsLabel(p)}</span></div>
         <div class="post-actions">
           ${mine ? `<button class="text-action" type="button" data-edit-post>Edit</button>

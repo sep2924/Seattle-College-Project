@@ -145,7 +145,7 @@ document.addEventListener('click', function (e) {
   const auth = e.target.closest('[data-guest-auth]');
   if (auth) { e.preventDefault(); e.stopPropagation(); openAuth(auth.dataset.guestAuth); 
     return; }
-  if (e.target.closest('#guestPromptOverlay') || e.target.closest('#guestBar')) 
+  if (e.target.closest('#guestPromptOverlay, #guestBar, a.user-link'))
     return;
   if (e.target.closest(GUEST_LOCKED)) { 
     e.preventDefault(); 
