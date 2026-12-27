@@ -1416,12 +1416,28 @@
   .hchip.on{ background:var(--ink); border-color:var(--ink); color:#fff; }
   .hchip.go{ border-style:dashed; color:var(--ink-soft); }
 
-  /* ---- Home: slim tools row ---- */
-  .htools{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:14px 18px 2px; padding:8px 10px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
-  .htools-l{ font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-right:2px; }
-  .htool{ display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:0; border-radius:999px; background:var(--mint-soft); color:var(--mint); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  /* The same two-column card sits inline on smaller screens and in the desktop sidebar. */
+  .htools{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .htools:not(.aside-card){
+    margin:14px 18px 2px; padding:10px; border:1px solid var(--line);
+    border-radius:var(--radius); background:var(--surface);
+  }
+  .htools-l{ grid-column:1 / -1; }
+  .htools:not(.aside-card) .htools-l{
+    font-size:12px; font-weight:700; color:var(--ink-soft); margin:0 0 2px 2px;
+  }
+  .htool{
+    display:inline-flex; justify-content:center; align-items:center; gap:6px;
+    width:100%; min-width:0; min-height:32px; padding:4px 6px; border:0;
+    border-radius:999px; background:var(--mint-soft); color:var(--mint);
+    font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; overflow-wrap:anywhere;
+  }
+  .htool span{ flex:none; }
+  .aside-card .htool{ gap:4px; padding-inline:4px; font-size:.8125rem; }
   .htool:hover{ background:#D8E2F6; }
-  @media (max-width:520px){ .htools-l{ display:none; } .htools{ justify-content:space-between; } .htool{ flex:1; justify-content:center; padding:0 6px; } }
+  @media (max-width:520px){ .htools:not(.aside-card) .htools-l{ display:none; } }
+  /* The sidebar stays visible on other pages, but these shortcuts belong to Home only. */
+  #main:not(:has(#page-home.active)) + .desktop-aside #homeTools{ display:none; }
 
   /* ---- Composer: board must be picked when coming from the ask box ---- */
   #modalBoard.need{ outline:2px solid var(--warn); outline-offset:1px; }
@@ -1440,16 +1456,6 @@
   .frow-t{ margin:0; font-size:15px; font-weight:700; line-height:1.35; color:var(--ink); overflow-wrap:anywhere; }
   .frow-m{ margin:3px 0 0; font-size:12.5px; color:var(--ink-soft); }
   .hchip.more{ color:var(--ink-soft); }
-  @media (max-width:520px){ .htools{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } .htool{ width:100%; } }
-  @media (width > 520px){ .htools{ flex-wrap:nowrap; gap:5px; } .htool{ padding:0 10px; font-size:12.5px; } .htools-l{ font-size:12px; white-space:nowrap; } }
-  /* Plan your classes: small label on top, then the four buttons in equal columns */
-  .htools{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:10px; }
-  .htools-l{ display:block !important; grid-column:1 / -1; margin:0 0 2px 2px; font-size:12px; }
-  .htool{ width:100%; justify-content:center; padding:0 6px !important; }
-  @media (max-width:520px){ .htools{ grid-template-columns:repeat(2,minmax(0,1fr)); } .htools-l{ display:none !important; } }
-  /* Keep tool labels in two columns until the desktop feed can fit all four. */
-  @media (520px < width < 1200px){ .htools{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
-
   /* ---- Home feed: cards with a short preview ---- */
   .fcard{ margin:0; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); cursor:pointer; }
   .fcard:hover{ border-color:#AFC3EC; }
