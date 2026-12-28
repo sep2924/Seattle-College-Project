@@ -14,6 +14,41 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
+function linkify(text) {
+  // Match raw text so query separators remain intact. Escape every piece when rendering.
+  const source = String(text ?? '');
+  const candidates = /(^|[\s([{"'<])(https?:\/\/[^\s<>"'\u0000-\u001f\u007f]+)/gi;
+  const opening = { ')': '(', ']': '[', '}': '{' };
+  let html = '';
+  let cursor = 0;
+  for (const match of source.matchAll(candidates)) {
+    const [, boundary, candidate] = match;
+    // Preserve balanced URL delimiters, including parentheses in paths and IPv6 brackets.
+    let url = candidate;
+    while (url) {
+      url = url.replace(/[.,!?;:]+$/, '');
+      const end = url.slice(-1);
+      if (!opening[end] || url.split(end).length <= url.split(opening[end]).length) break;
+      url = url.slice(0, -1);
+    }
+
+    const start = match.index + boundary.length;
+    html += escapeHtml(source.slice(cursor, start));
+    cursor = start + candidate.length;
+    let parsed;
+    if (/^https?:\/\/[^/\\?#]/i.test(url) && !url.includes('\\')) {
+      try { parsed = new URL(url); } catch (error) { /* Keep malformed URLs as text. */ }
+    }
+    // Validate the protocol, then escape the normalized destination and visible label independently.
+    html += parsed && (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+      ? '<a class="user-link" href="' + escapeHtml(parsed.href) +
+        '" target="_blank" rel="noopener noreferrer nofollow ugc">' + escapeHtml(url) +
+        '</a>' + escapeHtml(candidate.slice(url.length))
+      : escapeHtml(candidate);
+  }
+  return html + escapeHtml(source.slice(cursor));
+}
+
 const boardNames = Store.boardNames;
 // Professor reviews are read-only for now. Set to false to open writing, comments and class requirements again.
 const REVIEWS_LOCKED = true;
@@ -209,7 +244,7 @@ function postHTML(p) {
   return `<article class="post" data-post-id="${escapeHtml(p.id)}">
       <div class="post-meta"><span class="post-tag">${escapeHtml(boardNames[p.board] || p.board)}</span><span>·</span><span>Seattle Central</span><span>·</span><span>${escapeHtml(timeAgo(p.ts))}</span>${sampleBadge(p)}</div>
       <h3 class="post-title">${escapeHtml(p.title)}</h3>
-      <p class="post-body">${escapeHtml(p.body)}</p>
+      <p class="post-body">${linkify(p.body)}</p>
       <div class="post-foot">${likeBtnHTML(p)}<span>${commentsLabel(p)}</span></div>
     </article>`;
 }
@@ -362,7 +397,7 @@ function rvInnerHTML(r) {
         '<div class="comment-edit-actions"><button class="text-action" type="button" data-rc-save="' + escapeHtml(c.id) + '">Save</button>' +
         '<button class="text-action" type="button" data-rc-cancel="' + escapeHtml(id) + '">Cancel</button></div>';
     } else {
-      h += '<div class="c-text">' + escapeHtml(c.text) + '</div>' +
+      h += '<div class="c-text">' + linkify(c.text) + '</div>' +
         '<div class="c-time">' + escapeHtml(c.ts ? timeAgo(c.ts) : '') + (c.edited ? ' · edited' : '') + '</div>';
       const acts = [];
       if (own) {
