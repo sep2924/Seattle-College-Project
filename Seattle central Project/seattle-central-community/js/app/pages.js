@@ -150,6 +150,7 @@ function renderPage(name) {
 
 async function goPage(name, extra) {
   const seq = ++navSeq;
+  if (name !== 'home') clearSignupConfirmation();
   if (Store.guest && ['home', 'board', 'stories', 'professors', 'class', 'tools', 'paths'].indexOf(name) < 0) {
     try { history.replaceState(null, '', '#home'); } catch (e) {}
     await goPage('home');
