@@ -127,6 +127,47 @@ function navTo(name, extra) {
 }
 
 let navSeq = 0, cacheReady = false;
+let feedReturn = null;
+
+function rememberFeedReturn(postId) {
+  feedReturn = null;
+  const { name } = hashPage();
+  if ((name !== 'home' && name !== 'board') ||
+      !document.getElementById('page-' + name).classList.contains('active')) return;
+
+  // Only the matching history entry can restore this visit. Keep the actual position in memory.
+  try { history.replaceState({ ...history.state, feedReturnId: navSeq }, ''); }
+  catch (error) { return; }
+  feedReturn = {
+    entryId: navSeq,
+    page: name,
+    filter: name === 'home' ? homeBoard : activeBoard,
+    top: window.scrollY,
+    postHash: '#post/' + postId
+  };
+}
+
+function returnFromPost() {
+  if (feedReturn && location.hash === feedReturn.postHash) {
+    if (!feedReturn.returning) {
+      feedReturn.returning = true;
+      history.back();
+    }
+    return;
+  }
+  const target = lastHash || '#home';
+  if (location.hash !== target) location.hash = target;
+  else {
+    const { name, extra } = hashPage();
+    goPage(name, extra);
+  }
+}
+
+function updateBackToTop() {
+  document.getElementById('backToTop').hidden = window.scrollY < 320 ||
+    !document.querySelector('#page-home.active, #page-board.active');
+}
+
 function dataSig() {
   try { return JSON.stringify([posts, stories, profReviews, plans, courseLinks]); } catch (e) { return String(Math.random()); }
 }
@@ -150,6 +191,9 @@ function renderPage(name) {
 
 async function goPage(name, extra) {
   const seq = ++navSeq;
+  const restore = feedReturn && name === feedReturn.page && history.state?.feedReturnId === feedReturn.entryId
+    ? feedReturn : null;
+  feedReturn = null;
   if (name !== 'home') clearSignupConfirmation();
   if (Store.guest && ['home', 'board', 'stories', 'professors', 'class', 'tools', 'paths'].indexOf(name) < 0) {
     try { history.replaceState(null, '', '#home'); } catch (e) {}
@@ -193,8 +237,10 @@ async function goPage(name, extra) {
   } else {
     fab.hidden = true;
   }
-  if (name === 'board') activeBoard = extra || 'all';
-  window.scrollTo(0, 0);
+  if (restore && name === 'home') homeBoard = restore.filter;
+  if (name === 'board') activeBoard = restore ? restore.filter : extra || 'all';
+  if (!restore) window.scrollTo(0, 0);
+  updateBackToTop();
 
   // Show what we already have right away, then refresh from the server.
   const before = dataSig();
@@ -214,6 +260,12 @@ async function goPage(name, extra) {
   }
   if (name === 'alerts') await renderAlerts();
   renderAside();
+  // Restore after the final feed render, including when refreshed data replaces the cached view.
+  if (restore && history.state?.feedReturnId === restore.entryId &&
+      restore.filter === (name === 'home' ? homeBoard : activeBoard)) {
+    window.scrollTo(0, restore.top);
+  }
+  updateBackToTop();
   await updateAlertDot();
 }
 

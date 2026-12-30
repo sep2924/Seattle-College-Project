@@ -5,6 +5,11 @@
 function openPost(id, skipNav, keepScroll) {
   const p = posts.find(function (x) { return String(x.id) === String(id); });
   if (!p) return;
+  if (!skipNav && location.hash !== '#post/' + p.id) {
+    // Direct card clicks precede the hash router and may interrupt a feed refresh.
+    ++navSeq;
+    rememberFeedReturn(p.id);
+  }
   // Post cards can open directly without going through the page router.
   clearSignupConfirmation();
   openPostId = p.id;
@@ -104,6 +109,7 @@ function openPost(id, skipNav, keepScroll) {
   document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active'); });
   document.getElementById('page-post').classList.add('active');
   document.getElementById('fab').hidden = true;
+  updateBackToTop();
   document.querySelectorAll('.navbtn').forEach(function (b) { b.classList.toggle('active', b.dataset.page === 'home'); });
   document.querySelectorAll('.dn-item').forEach(function (b) { b.classList.toggle('active', b.dataset.page === lastPage); });
   if (!keepScroll) window.scrollTo(0, 0);

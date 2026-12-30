@@ -326,14 +326,7 @@ document.getElementById('searchBtn').onclick = function () {
 document.getElementById('alertsBtn').onclick = function () { 
   navTo('alerts'); 
 };
-document.getElementById('postBackBtn').onclick = function () {
-  const h = lastHash || '#home';
-  if (location.hash !== h) location.hash = h; 
-  else { 
-    const hp = hashPage(); 
-    goPage(hp.name, hp.extra); 
-  }
-};
+document.getElementById('postBackBtn').onclick = returnFromPost;
 const asideShare = document.getElementById('asideShareBtn'); 
 if (asideShare) asideShare.onclick = openStoryModal;
 
