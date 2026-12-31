@@ -7,17 +7,28 @@
 // (Supabase, fonts, CDN) are never touched, so data is always live.
 //
 // Bump CACHE_NAME whenever you want to force old caches out.
-const CACHE_NAME = 'scc-shell-v23';
+const CACHE_NAME = 'scc-shell-v24';
 const APP_SHELL = [
   './',
   './index.html',
   './style.css',
+  './assets/introduction/decor-crossed-pink-tape.png',
+  './assets/introduction/decor-pink-pushpin.png',
+  './assets/introduction/decor-purple-star-tape.png',
+  './assets/introduction/decor-star-paperclip.png',
+  './assets/introduction/decor-yellow-star-tape.png',
+  './assets/introduction/note-blue-rounded.png',
+  './assets/introduction/note-navy-scalloped.png',
+  './assets/introduction/note-orange-square.png',
+  './assets/introduction/note-pale-blue-notebook.png',
+  './assets/introduction/note-peach-rounded.png',
   './js/app/core.js',
   './js/app/home.js',
   './js/app/coursework.js',
   './js/app/classes.js',
   './js/app/class-page.js',
   './js/app/pages.js',
+  './js/app/introduction.js',
   './js/app/post.js',
   './js/app/modals.js',
   './js/app/timer.js',

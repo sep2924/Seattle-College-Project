@@ -112,6 +112,71 @@ function rotatePulse() {
   pulseIndex = (pulseIndex + 1) % items.length;
 }
 
+function introductionAvailable() {
+  // A deployed site may fall back to browser storage when Supabase is unavailable.
+  return Store.mode === 'local' && Store.isLocalDev();
+}
+
+const introductionPlaceholders = [
+  ['Rainy Raven', 'Computer Science', ['Coding', 'Gaming'], 'blue-rounded', '', { status: "First-year student", pinned: "2026-11-09",
+    about: "I’m learning JavaScript by making small games, including one where a crow collects bus tickets.\n\nI’d love to find someone to trade beginner coding projects with between classes." }],
+  ['Mossy Otter', 'Nursing', ['Music', 'Study groups'], 'navy-scalloped', 'yellow-star-tape', { status: "Second-year student", pinned: "2026-11-10",
+    about: "I’m working through nursing prerequisites and make playlists for almost everything, including anatomy review. I learn best by talking ideas through, so I’m always up for a study group." }],
+  ['Ferry Fox', 'Visual Media', ['Film', 'Photography'], 'peach-rounded', '', { status: "First-year student", pinned: "2026-11-11",
+    about: "I usually take the ferry with a camera in my bag. Lately I’ve been filming one-minute portraits of ordinary places, like bus stops and laundromats." }],
+  ['Juniper Finch', 'Business', ['Finance', 'Transfer'], 'orange-square', '', { status: "Preparing to transfer", pinned: "2026-11-12",
+    about: "I’m hoping to transfer into a business program. I started tracking spending in a spreadsheet for class and somehow ended up making a budget template for my entire game night group." }],
+  ['Cloudy Cat', 'Biology', ['Plants', 'Hiking'], 'navy-scalloped', '', { status: "Second-year student", pinned: "2026-11-13",
+    about: "I got into biology by trying to keep one fern alive in a dark apartment. Now I take pictures of plants on weekend hikes and look them up on the way home." }],
+  ['Maple Moth', 'Psychology', ['Reading', 'Coffee'], 'blue-rounded', '', { status: "Part-time student", pinned: "2026-11-14",
+    about: "I’m curious about how people build habits. My own study routine currently depends on a library book and an oat latte. If you have a favorite short novel, I’d love a recommendation." }],
+  ['Cedar Seal', 'Engineering', ['Robotics', 'Biking'], 'pale-blue-notebook', 'star-paperclip', { status: "First-year student", pinned: "2026-11-15",
+    about: "I’m building a tiny robot that’s supposed to follow a line. At the moment it mostly follows its own instincts.\n\nI bike to campus when the weather cooperates and am looking for a good route with fewer hills." }],
+  ['Quiet Quokka', 'Social Work', ['Volunteering', 'Art'], 'orange-square', '', { status: "Returning student", pinned: "2026-11-16",
+    about: "I volunteer at a neighborhood food pantry and sketch after shifts. I came back to school to learn how people build support systems that last beyond a single project." }],
+  ['Pike Penguin', 'Culinary Arts', ['Baking', 'Food'], 'pale-blue-notebook', '', { status: "First-year student", pinned: "2026-11-17",
+    about: "I’m happiest when there’s dough rising on the counter. My latest project is figuring out how to make good bread on a student budget without waking up at sunrise." }],
+  ['Seaside Sparrow', 'English', ['Poetry', 'Zines'], 'peach-rounded', 'crossed-pink-tape', { status: "Second-year student", pinned: "2026-11-18",
+    about: "I write short poems on the bus and trade little handmade zines with friends.\n\nRight now I’m putting together a one-page zine about things people leave in library books." }],
+  ['Fern Frog', 'Environmental Science', ['Gardening', 'Climate'], 'orange-square', '', { status: "Preparing to transfer", pinned: "2026-11-19",
+    about: "I’m interested in how cities can stay cooler during heat waves. I help out in a community garden, where my main job this spring was convincing the tomatoes to survive." }],
+  ['Sunset Swift', 'Design', ['Drawing', 'Color'], 'orange-square', '', { status: "First-year student", pinned: "2026-11-20",
+    about: "I carry a sketchbook for bus rides and try out color combinations based on whatever I see outside. My current favorite palette came from a wet crosswalk and a bright yellow raincoat." }],
+  ['Harbor Hare', 'Accounting', ['Puzzles', 'Coffee'], 'orange-square', '', { status: "Part-time student", pinned: "2026-11-21",
+    about: "I like the moment a set of numbers finally balances almost as much as finishing a crossword. I’m usually on campus in the afternoons and like swapping puzzle recommendations." }],
+  ['Orchard Owl', 'Education', ['Tutoring', 'Books'], 'blue-rounded', 'pink-pushpin', { status: "Second-year student", pinned: "2026-11-22",
+    about: "I started tutoring because I remember how much it helped when someone explained fractions with a pizza box. I’d like to teach someday, and I’m collecting good examples of how people make difficult ideas click." }],
+  ['Lagoon Lynx', 'Chemistry', ['Lab work', 'Chess'], 'navy-scalloped', '', { status: "Second-year student", pinned: "2026-11-23",
+    about: "I like the careful work of setting up a chemistry lab, even when it takes longer than the experiment. I also play very casual chess and am happy to lose a game between classes." }],
+  ['Park Pika', 'Mathematics', ['Data', 'Puzzles'], 'orange-square', '', { status: "First-year student", pinned: "2026-11-24",
+    about: "I’m interested in using data to answer ordinary questions, like which bus connection actually saves time. I work through logic puzzles when I want a break from homework." }],
+  ['Lake Lark', 'Communication', ['Podcasts', 'Music', 'Film'], 'pale-blue-notebook', '', { status: "Second-year student", pinned: "2026-11-25",
+    about: "I’d like to make a short audio series about the sounds of Seattle. I’ve started recording rain under different awnings. So far the metal one outside a grocery store is winning." }],
+  ['Summit Squirrel', 'Undecided', ['Hiking', 'Games'], 'peach-rounded', 'purple-star-tape', { status: "Exploring majors", pinned: "2026-11-26",
+    about: "I’m taking a little of everything to see what sticks. Outside class I’m usually playing co-op games or looking for hikes I can reach by bus." }]
+];
+
+function introductionCard([name, major, interests, paper, decoration], id) {
+  // Only board notes get an interactive trigger. The editor preview remains static.
+  const trigger = id === undefined ? '' :
+    '<button type="button" class="introduction-note-open" data-intro-id="' + escapeHtml(id) +
+    '" aria-label="Read introduction by ' + escapeHtml(name) + '" aria-haspopup="dialog"></button>';
+  // Keep the paper, decoration, and readable text separate so artwork can be adjusted independently.
+  const assetPath = 'assets/introduction/';
+  const tags = interests.slice(0, 3).map(tag => '<li>' + escapeHtml(tag) + '</li>').join('');
+  const accent = decoration
+    ? '<img class="introduction-decoration" data-decoration="' + escapeHtml(decoration) + '" src="' +
+      assetPath + 'decor-' + escapeHtml(decoration) + '.png" alt="" draggable="false">'
+    : '';
+  return '<li class="introduction-note" data-paper="' + escapeHtml(paper) + '">' +
+    '<div class="introduction-paper"><img src="' + assetPath + 'note-' + escapeHtml(paper) +
+    '.png" alt="" draggable="false"></div>' + accent +
+    '<div class="introduction-note-text"><strong>' + escapeHtml(name) + '</strong>' +
+    (major ? '<span>' + escapeHtml(major) + '</span>' : '') +
+    (tags ? '<ul class="introduction-tags" aria-label="Interests">' + tags + '</ul>' : '') +
+    '</div>' + trigger + '</li>';
+}
+
 function hashPage() {
   const raw = (location.hash || '#home').replace(/^#/, '');
   const parts = raw.split('/');
@@ -119,7 +184,7 @@ function hashPage() {
 }
 
 function navTo(name, extra) {
-  if (name === 'home' || name === 'board' || name === 'stories' || name === 'professors' || name === 'my' || name === 'timer' || name === 'schedule' || name === 'search' || name === 'alerts' || name === 'post' || name === 'class' || name === 'tools' || name === 'paths') {
+  if (name === 'home' || name === 'board' || name === 'introduction' || name === 'stories' || name === 'professors' || name === 'my' || name === 'timer' || name === 'schedule' || name === 'search' || name === 'alerts' || name === 'post' || name === 'class' || name === 'tools' || name === 'paths') {
     const next = extra ? '#' + name + '/' + extra : '#' + name;
     if (location.hash !== next) location.hash = next;
     else goPage(name, extra);
@@ -133,6 +198,7 @@ function dataSig() {
 function renderPage(name) {
   if (name === 'home') renderHome();
   if (name === 'board') renderBoard();
+  if (name === 'introduction') renderIntroduction();
   if (name === 'stories') renderStories();
   if (name === 'professors') renderProfessors();
   if (name === 'class') renderClassPage();
@@ -150,8 +216,22 @@ function renderPage(name) {
 
 async function goPage(name, extra) {
   const seq = ++navSeq;
+  const showIntroduction = introductionAvailable();
+  document.querySelectorAll('[data-page="introduction"]').forEach(function (button) {
+    button.hidden = !showIntroduction;
+  });
+  if (name === 'introduction' && !showIntroduction) {
+    // Guard pasted links as well as the navigation controls.
+    history.replaceState(history.state, '', '#home');
+    name = 'home';
+  }
+  if (name !== 'introduction') {
+    document.getElementById('introDialog').close();
+    document.getElementById('introDeleteDialog').close();
+    document.getElementById('introDetail').close();
+  }
   if (name !== 'home') clearSignupConfirmation();
-  if (Store.guest && ['home', 'board', 'stories', 'professors', 'class', 'tools', 'paths'].indexOf(name) < 0) {
+  if (Store.guest && ['home', 'board', 'introduction', 'stories', 'professors', 'class', 'tools', 'paths'].indexOf(name) < 0) {
     try { history.replaceState(null, '', '#home'); } catch (e) {}
     await goPage('home');
     showGuestPrompt();
