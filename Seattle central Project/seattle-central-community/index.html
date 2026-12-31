@@ -57,6 +57,8 @@
     </button>
     <button class="dn-item" type="button" data-page="board">
       <span class="ic" aria-hidden="true">▤</span>Boards</button>
+    <button class="dn-item" type="button" data-page="introduction" hidden>
+      <span class="ic" aria-hidden="true">▧</span>Introduction</button>
     <button class="dn-item" type="button" data-page="tools">
       <span class="ic" aria-hidden="true">▦</span>Tools</button>
     <button class="dn-item" type="button" data-page="stories">
@@ -76,6 +78,22 @@
     <div class="app-signup-status" role="status"><p class="form-success" id="appSignupSuccess"></p></div>
     <section class="page active" id="page-home"></section>
     <section class="page" id="page-board"></section>
+    <section class="page" id="page-introduction" aria-labelledby="introductionTitle">
+      <div class="introduction-header">
+        <div>
+          <h1 id="introductionTitle">Meet the Tigers</h1>
+          <p>Explore the wall and click any note to get to know someone.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="introOpen" aria-haspopup="dialog"><span class="intro-open-icon" aria-hidden="true">+</span> <span class="intro-open-label">Introduce yourself</span></button>
+      </div>
+      <div class="introduction-scroll" role="region" aria-label="Student introductions" tabindex="0">
+        <ul class="introduction-grid" id="introductionNotes" aria-label="Introductions"></ul>
+      </div>
+      <footer class="introduction-footer">
+        <p><strong>Different paths. One campus.</strong></p>
+        <p>Share what you're studying, what you love, and what makes you, you.</p>
+      </footer>
+    </section>
     <section class="page" id="page-stories"></section>
     <section class="page" id="page-professors"></section>
     <section class="page" id="page-class"></section>
@@ -135,6 +153,8 @@
       <span class="ic" aria-hidden="true">⌂</span>Home</button>
     <button class="navbtn" type="button" data-page="board">
       <span class="ic" aria-hidden="true">▤</span>Boards</button>
+    <button class="navbtn" type="button" data-page="introduction" aria-label="Introduction" hidden>
+      <span class="ic" aria-hidden="true">▧</span>Intro</button>
     <button class="navbtn" type="button" data-page="tools">
       <span class="ic" aria-hidden="true">▦</span>Tools</button>
     <button class="navbtn" type="button" data-page="professors">
@@ -518,6 +538,117 @@
   </div>
 </div>
 
+<dialog id="introDetail" aria-labelledby="introDetailName">
+  <button type="button" id="introDetailClose" aria-label="Close introduction" autofocus>×</button>
+  <div class="intro-detail-content" tabindex="0" role="region" aria-label="Introduction details">
+    <header>
+      <h2 id="introDetailName"></h2>
+      <p id="introDetailMajor"></p>
+      <p id="introDetailStatus"></p>
+      <ul id="introDetailInterests" aria-label="Interests"></ul>
+    </header>
+    <section class="intro-detail-about" aria-labelledby="introDetailAboutTitle">
+      <h3 id="introDetailAboutTitle">A little about me</h3>
+      <p id="introDetailAbout"></p>
+    </section>
+    <footer class="intro-detail-footer">
+      <div>
+        <span id="introDetailPinned">Pinned on <time></time></span>
+        <span id="introDetailUpdated" hidden>Last updated <time></time></span>
+      </div>
+      <button type="button" id="introDetailReport" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c5-5 9 4 14 0v10c-5 4-9-5-14 0"/></svg>
+        Report
+      </button>
+      <div class="intro-detail-owner" id="introDetailOwner" hidden>
+        <button type="button" id="introDetailEdit" aria-haspopup="dialog">Edit</button>
+        <button type="button" id="introDetailDelete" aria-haspopup="dialog">Delete</button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+
+<dialog id="introDeleteDialog" role="alertdialog" aria-labelledby="introDeleteTitle" aria-describedby="introDeleteDescription">
+  <svg class="intro-delete-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+  <h2 id="introDeleteTitle">Delete your introduction?</h2>
+  <p id="introDeleteDescription">Your note will be removed from the board. You can create a new one anytime.</p>
+  <p id="introDeleteError" role="alert"></p>
+  <div class="intro-delete-actions">
+    <button class="btn btn-ghost" type="button" id="introDeleteCancel" autofocus>Cancel</button>
+    <button class="btn btn-danger-solid" type="button" id="introDeleteConfirm">Delete note</button>
+  </div>
+</dialog>
+
+<dialog id="introDialog" aria-labelledby="introTitle">
+  <header>
+    <h2 id="introTitle">Introduce yourself</h2>
+    <button type="button" id="introClose" aria-label="Close">×</button>
+  </header>
+  <form id="introForm" method="dialog" autocomplete="off">
+    <section class="intro-custom">
+      <h3>Customize your note</h3>
+      <ul id="introPreview" aria-label="Note preview"></ul>
+      <fieldset><legend>Note design</legend><div id="introPapers"></div></fieldset>
+      <fieldset><legend>Decoration</legend><div id="introDecorations"></div></fieldset>
+      <div class="intro-board-info">
+        <button type="button" id="introBoardInfo" aria-label="About the board limit" aria-describedby="introBoardTooltip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+        </button>
+        <p id="introBoardTooltip" role="tooltip" hidden>The board displays the 54 most recent introductions. Older notes rotate out as new ones are posted.</p>
+      </div>
+    </section>
+    <div class="intro-fields">
+      <div>
+        <label>Nickname<input name="nickname" required maxlength="20" placeholder="Your nickname" aria-describedby="introNicknameError nicknameHint"></label>
+        <p class="intro-error" id="introNicknameError" role="alert"></p>
+        <small class="nickname-hint" id="nicknameHint"><span aria-live="polite">Not sure what to put?</span>
+          <button type="button" id="generateNickname">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-1 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/>
+            </svg>
+            <span>Generate a nickname</span>
+          </button>
+        </small>
+      </div>
+      <label>Major (optional)<input name="major" maxlength="40" placeholder="Your major or area of study."></label>
+      <label>Year / status (optional)
+        <select name="year">
+          <option value="">Select a year or status</option>
+          <option>Running Start</option>
+          <option>Freshman</option>
+          <option>Sophomore</option>
+          <option>Junior or Senior</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <div>
+        <label for="introInterest">Interests (optional)</label>
+        <div class="intro-chips">
+          <input id="introInterest" maxlength="20" placeholder="Add an interest" aria-describedby="introHint">
+        </div>
+        <small id="introHint">Press Enter or comma to add up to 3 interests, 20 characters each.</small>
+      </div>
+      <div>
+        <label for="introAbout">A little about me</label>
+        <textarea id="introAbout" name="about" rows="4" required aria-describedby="introCount introAboutError" placeholder="What brings you joy? Share a little about yourself and what you’d love to explore on campus…"></textarea>
+        <p class="intro-error" id="introAboutError" role="alert"></p>
+        <small id="introCount" aria-live="polite">0/100 words</small>
+      </div>
+      <p class="intro-privacy">
+        <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <rect x="2" y="9" width="16" height="11" rx="2"/><path d="M5 9V7a5 5 0 0 1 10 0v2"/>
+        </svg>
+        Use a nickname if you prefer. Your introduction stays separate from your anonymous forum activity.
+      </p>
+      <p id="introResult" role="status"></p>
+      <div class="intro-actions">
+        <button type="button" class="btn btn-ghost" id="introCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="introSubmit">Post my note</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/instructors.js"></script>
@@ -531,6 +662,7 @@
 <script src="js/app/classes.js"></script>
 <script src="js/app/class-page.js"></script>
 <script src="js/app/pages.js"></script>
+<script src="js/app/introduction.js"></script>
 <script src="js/app/post.js"></script>
 <script src="js/app/modals.js"></script>
 <script src="js/app/timer.js"></script>
