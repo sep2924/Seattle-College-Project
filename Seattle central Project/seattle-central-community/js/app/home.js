@@ -213,13 +213,31 @@ function homeChipsHTML() {
     main.map(function (k) { return chip(k, SHORT_BOARD[k] || boardNames[k], homeBoard === k); }).join('') +
     '<button type="button" class="hchip more" data-go="board">More ›</button></div>';
 }
-function homeToolsHTML() {
-  return '<div class="htools"><span class="htools-l">Plan your classes</span>' +
-    '<button type="button" class="htool" data-home-tool="schedule"><span aria-hidden="true">▦</span>Schedule</button>' +
-    '<button type="button" class="htool" data-home-tool="paths"><span aria-hidden="true">⋯</span>Class paths</button>' +
-    '<button type="button" class="htool" data-home-tool="timer"><span aria-hidden="true">◷</span>Timer</button>' +
-    '<button type="button" class="htool" data-board="coursework"><span aria-hidden="true">☰</span>Course work</button></div>';
+const homeTools = document.getElementById('homeTools');
+const homeToolsAside = homeTools.parentElement;
+const homeToolsDesktop = window.matchMedia('(min-width: 1200px)');
+
+function placeHomeTools() {
+  // Move one card at the same breakpoint as the sidebar, including after Home is rerendered.
+  const inlineSlot = document.getElementById('homeToolsSlot');
+  const inSidebar = homeToolsDesktop.matches || !inlineSlot;
+  const target = inSidebar ? homeToolsAside : inlineSlot;
+  if (homeTools.parentElement === target) return;
+  const focused = homeTools.contains(document.activeElement) ? document.activeElement : null;
+  homeTools.classList.toggle('aside-card', inSidebar);
+  target.prepend(homeTools);
+  if (focused) focused.focus({ preventScroll: true });
 }
+
+homeToolsDesktop.addEventListener('change', placeHomeTools);
+homeTools.addEventListener('click', function (e) {
+  const shortcut = e.target.closest('[data-home-tool]');
+  if (!shortcut) return;
+  // Keep the existing route names and guest-guard attributes in both placements.
+  const tool = shortcut.dataset.homeTool;
+  if (tool === 'coursework') navTo('board', 'coursework');
+  else navTo(tool);
+});
 const SHORT_BOARD = { courseplan: 'Course Plan' };
 function homeFeedHTML() {
   if (homeBoard === 'all') {
@@ -258,9 +276,10 @@ function renderHome() {
       ${heroHTML()}
       ${homeChipsHTML()}
       ${homeBoard === 'all' ? hotHTML() : ''}
-      ${homeToolsHTML()}
+      <div id="homeToolsSlot"></div>
       <div class="section-head"><h2>${homeBoard === 'all' ? 'Campus feed' : escapeHtml(boardNames[homeBoard] || 'Campus feed')}</h2>${homeBoard === 'all' ? '' : '<a href="#board" data-board="' + homeBoard + '">Open board</a>'}</div>
       <div id="homeFeed">${homeFeedHTML()}</div>${guestFoot()}`;
+  placeHomeTools();
   // A question typed before signing up opens once they're logged in.
   let pending = '';
   try { pending = sessionStorage.getItem(ASK_KEY) || ''; } catch (e) {}
@@ -295,8 +314,6 @@ document.getElementById('page-home').addEventListener('click', function (e) {
     if (strip && strip.scrollIntoView) strip.scrollIntoView({ block: 'nearest', inline: 'center' });
     return;
   }
-  const ht = e.target.closest('[data-home-tool]');
-  if (ht) { navTo(ht.dataset.homeTool); return; }
 });
 
 function renderBoard() {

@@ -20,7 +20,7 @@ document.getElementById('main').addEventListener('click', function (e) {
   if (toolCw) { activeBoard = 'coursework'; navTo('board', 'coursework'); return; }
   const toolPg = e.target.closest('.tool-card[data-page]');
   if (toolPg) { navTo(toolPg.dataset.page); return; }
-  const cat = e.target.closest('.board-cat[data-board], .hchip[data-board], .htool[data-board], .section-head a[data-board]');
+  const cat = e.target.closest('.board-cat[data-board], .hchip[data-board], .section-head a[data-board]');
   if (cat) { e.preventDefault(); activeBoard = cat.dataset.board; navTo('board', cat.dataset.board); return; }
   const go = e.target.closest('[data-go]');
   if (go) { navTo(go.dataset.go); return; }
